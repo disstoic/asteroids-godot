@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://co4eeti84dvl8"]
+
+[ext_resource type="Script" uid="uid://bhibn2kb5w3dx" path="res://main/main.gd" id="1_pjrb6"]
+[ext_resource type="PackedScene" uid="uid://dtwd5l3ganh8k" path="res://player/player.tscn" id="2_xwkvk"]
+
+[sub_resource type="Curve2D" id="Curve2D_c651c"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 8, 16, 0, 0, 0, 0, 1152, 8, 0, 0, 0, 0, 1152, 648, 0, 0, 0, 0, 8, 16)
+}
+point_count = 4
+
+[node name="Main" type="Node" unique_id=109459905]
+script = ExtResource("1_pjrb6")
+
+[node name="enemyTimer" type="Timer" parent="." unique_id=1357066439]
+wait_time = 0.5
+
+[node name="startTimer" type="Timer" parent="." unique_id=548651398]
+wait_time = 2.0
+one_shot = true
+
+[node name="player" parent="." unique_id=506311881 instance=ExtResource("2_xwkvk")]
+
+[node name="startPostion" type="Marker2D" parent="." unique_id=1321659888]
+
+[node name="Path2D" type="Path2D" parent="." unique_id=254838361]
+curve = SubResource("Curve2D_c651c")
+
+[node name="enemyLocation" type="PathFollow2D" parent="Path2D" unique_id=237110906]
+position = Vector2(8, 16)
+rotation = -0.006992893
