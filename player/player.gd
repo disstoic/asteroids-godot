@@ -3,7 +3,7 @@ extends Area2D
 @export var speed = 400 # How fast the player will move (pixels/sec).
 var screen_size # Size of the game window.
 var move_distance = 1
-
+var state = "idle"
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	screen_size = get_viewport_rect().size
@@ -23,9 +23,12 @@ func _process(delta: float) -> void:
 		
 	if velocity.length() > 0:
 		velocity = velocity.normalized() * speed
-		$AnimatedSprite2D.play()
+		if state == "idle":
+			$AnimatedSprite2D.play()
+		state = "moveing"
 	else:
 		$AnimatedSprite2D.stop()
+		state = "idle"
 		
 	position += velocity * delta
 	position = position.clamp(Vector2.ZERO, screen_size) #stops from leaving the screen
