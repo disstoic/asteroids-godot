@@ -57,7 +57,6 @@ animations = [{
 }]
 
 [node name="player" type="Area2D" unique_id=506311881]
-position = Vector2(597, 306)
 script = ExtResource("1_yw30f")
 metadata/_edit_group_ = true
 
@@ -70,3 +69,5 @@ sprite_frames = SubResource("SpriteFrames_onrkg")
 animation = &"move"
 frame = 4
 frame_progress = 1.0
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
