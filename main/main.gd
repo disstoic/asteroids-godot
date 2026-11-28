@@ -7,11 +7,12 @@ func _ready():
 	new_game()
 
 func _on_player_hit() -> void:
-	pass # Replace with function body.
+	game_over()
 
 
 func game_over() -> void:
-	$MobTimer.stop()
+	$EnemyTimer.stop()
+	new_game()
 	
 func new_game() -> void: 
 	$Player.start($StartPosition.position)

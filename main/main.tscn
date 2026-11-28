@@ -24,6 +24,7 @@ one_shot = true
 [node name="Player" parent="." unique_id=506311881 instance=ExtResource("2_xwkvk")]
 
 [node name="StartPosition" type="Marker2D" parent="." unique_id=1321659888]
+position = Vector2(200, 200)
 
 [node name="EnemyPath" type="Path2D" parent="." unique_id=254838361]
 curve = SubResource("Curve2D_c651c")
