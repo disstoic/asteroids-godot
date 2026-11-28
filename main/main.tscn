@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://co4eeti84dvl8"]
 
 [ext_resource type="Script" uid="uid://bhibn2kb5w3dx" path="res://main/main.gd" id="1_pjrb6"]
+[ext_resource type="PackedScene" uid="uid://dfrdwqei2v5hy" path="res://enemies/asteroid.tscn" id="2_c651c"]
 [ext_resource type="PackedScene" uid="uid://dtwd5l3ganh8k" path="res://player/player.tscn" id="2_xwkvk"]
 
 [sub_resource type="Curve2D" id="Curve2D_c651c"]
@@ -11,6 +12,7 @@ point_count = 4
 
 [node name="Main" type="Node" unique_id=109459905]
 script = ExtResource("1_pjrb6")
+mob_scene = ExtResource("2_c651c")
 
 [node name="enemyTimer" type="Timer" parent="." unique_id=1357066439]
 wait_time = 0.5
