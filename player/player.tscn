@@ -73,6 +73,7 @@ frame = 4
 frame_progress = 1.0
 
 [node name="Muzzle" type="Marker2D" parent="." unique_id=602653777]
-position = Vector2(0, -136)
+position = Vector2(0, -126)
+rotation = -1.5707964
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
