@@ -1,6 +1,10 @@
 extends Node
 
 @export var asteroid_scene: PackedScene
+@export var PLAYER: PackedScene
+
+var ENEMY_SPAWN_TIME = 2.0
+
 var score
 
 func _ready():
@@ -9,18 +13,21 @@ func _ready():
 func _on_player_hit() -> void:
 	game_over()
 
-
 func game_over() -> void:
 	$EnemyTimer.stop()
 	new_game()
 	
 func new_game() -> void: 
-	$Player.start($StartPosition.position)
+	var player = PLAYER.instantiate()
+	player.start($StartPosition.position)
+	player.connect("shoot", _on_player_shoot)
+	player.connect("hit", _on_player_hit)
+	add_child(player)
 	$StartTimer.start()
 
 
 func _on_start_timer_timeout() -> void:
-	$EnemyTimer.start()
+	$EnemyTimer.start(ENEMY_SPAWN_TIME)
 
 
 func _on_enemy_timer_timeout() -> void:

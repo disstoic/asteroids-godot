@@ -13,6 +13,7 @@ point_count = 4
 [node name="Main" type="Node" unique_id=109459905]
 script = ExtResource("1_pjrb6")
 asteroid_scene = ExtResource("2_c651c")
+PLAYER = ExtResource("2_xwkvk")
 
 [node name="EnemyTimer" type="Timer" parent="." unique_id=1357066439]
 wait_time = 0.5
@@ -20,9 +21,6 @@ wait_time = 0.5
 [node name="StartTimer" type="Timer" parent="." unique_id=548651398]
 wait_time = 2.0
 one_shot = true
-
-[node name="Player" parent="." unique_id=506311881 instance=ExtResource("2_xwkvk")]
-position = Vector2(624, 360)
 
 [node name="StartPosition" type="Marker2D" parent="." unique_id=1321659888]
 position = Vector2(200, 200)
@@ -36,5 +34,3 @@ rotation = -0.006992893
 
 [connection signal="timeout" from="EnemyTimer" to="." method="_on_enemy_timer_timeout"]
 [connection signal="timeout" from="StartTimer" to="." method="_on_start_timer_timeout"]
-[connection signal="hit" from="Player" to="." method="_on_player_hit"]
-[connection signal="shoot" from="Player" to="." method="_on_player_shoot"]

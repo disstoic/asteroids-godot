@@ -11,7 +11,6 @@ var move_distance = 1
 var state = "idle"
 
 
-
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	screen_size = get_viewport_rect().size
