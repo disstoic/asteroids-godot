@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://cc67mia4sisrn"]
+
+[ext_resource type="Script" uid="uid://cy6n3m77y5nk2" path="res://player/weapons/weapon.gd" id="1_qwq0i"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3nvix"]
+
+[node name="weapon" type="RigidBody2D" unique_id=1435422135]
+collision_layer = 8
+collision_mask = 14
+gravity_scale = 0.0
+contact_monitor = true
+max_contacts_reported = 1
+script = ExtResource("1_qwq0i")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1338213625]
+shape = SubResource("CapsuleShape2D_3nvix")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=689952098]
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="draw" from="." to="." method="_on_draw"]
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]

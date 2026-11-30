@@ -1,8 +1,12 @@
 [gd_scene format=3 uid="uid://dtwd5l3ganh8k"]
 
 [ext_resource type="Texture2D" uid="uid://cs6sge4k5b7oe" path="res://art/player/player_idle.png" id="1_g1dw6"]
+[ext_resource type="Script" uid="uid://bmdawokyeu763" path="res://player/player.gd" id="1_yw30f"]
+[ext_resource type="PackedScene" uid="uid://cc67mia4sisrn" path="res://player/weapons/weapon.tscn" id="2_boad6"]
 [ext_resource type="Texture2D" uid="uid://cj6inuspdpxfb" path="res://art/player/player_thrust_1.png" id="2_yw30f"]
 [ext_resource type="Texture2D" uid="uid://t0e6ti3is3br" path="res://art/player/player_thrust_4.png" id="3_qjkh3"]
+[ext_resource type="Texture2D" uid="uid://coqagum6cj0pt" path="res://art/player/player_thrust_2.png" id="5_g6k8r"]
+[ext_resource type="Texture2D" uid="uid://cwxdabwhd1s07" path="res://art/player/player_thrust_3.png" id="6_boad6"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g6k8r"]
 radius = 96.0
@@ -10,6 +14,14 @@ height = 240.0
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_onrkg"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_g1dw6")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("1_g1dw6")
@@ -21,11 +33,35 @@ animations = [{
 "texture": ExtResource("3_qjkh3")
 }],
 "loop": true,
+"name": &"max_speed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_g1dw6")
+}, {
+"duration": 2.0,
+"texture": ExtResource("2_yw30f")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_g6k8r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_boad6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_qjkh3")
+}],
+"loop": false,
 "name": &"move",
 "speed": 5.0
 }]
 
 [node name="player" type="Area2D" unique_id=506311881]
+collision_mask = 7
+script = ExtResource("1_yw30f")
+WEAPON = ExtResource("2_boad6")
+metadata/_edit_group_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=44985421]
 shape = SubResource("CapsuleShape2D_g6k8r")
@@ -34,3 +70,11 @@ shape = SubResource("CapsuleShape2D_g6k8r")
 scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_onrkg")
 animation = &"move"
+frame = 4
+frame_progress = 1.0
+
+[node name="Muzzle" type="Marker2D" parent="." unique_id=602653777]
+position = Vector2(0, -126)
+rotation = -1.5707964
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
