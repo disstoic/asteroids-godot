@@ -12,6 +12,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	pass
 
-
 func _on_visible_on_screen_notifier_2d_screen_exited() -> void:
 	queue_free()
+
+func take_damage(damage: float) -> void:
+	hide()
+	queue_free.call_deferred()
+	

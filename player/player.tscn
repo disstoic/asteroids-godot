@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://cs6sge4k5b7oe" path="res://art/player/player_idle.png" id="1_g1dw6"]
 [ext_resource type="Script" uid="uid://bmdawokyeu763" path="res://player/player.gd" id="1_yw30f"]
+[ext_resource type="PackedScene" uid="uid://cc67mia4sisrn" path="res://player/weapons/weapon.tscn" id="2_boad6"]
 [ext_resource type="Texture2D" uid="uid://cj6inuspdpxfb" path="res://art/player/player_thrust_1.png" id="2_yw30f"]
 [ext_resource type="Texture2D" uid="uid://t0e6ti3is3br" path="res://art/player/player_thrust_4.png" id="3_qjkh3"]
 [ext_resource type="Texture2D" uid="uid://coqagum6cj0pt" path="res://art/player/player_thrust_2.png" id="5_g6k8r"]
@@ -57,7 +58,9 @@ animations = [{
 }]
 
 [node name="player" type="Area2D" unique_id=506311881]
+collision_mask = 7
 script = ExtResource("1_yw30f")
+WEAPON = ExtResource("2_boad6")
 metadata/_edit_group_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=44985421]
@@ -69,5 +72,9 @@ sprite_frames = SubResource("SpriteFrames_onrkg")
 animation = &"move"
 frame = 4
 frame_progress = 1.0
+
+[node name="Muzzle" type="Marker2D" parent="." unique_id=602653777]
+position = Vector2(0, -126)
+rotation = -1.5707964
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
