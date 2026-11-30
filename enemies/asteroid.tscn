@@ -26,9 +26,8 @@
 [ext_resource type="Texture2D" uid="uid://dselaawhoro3v" path="res://art/enemies/asteroids/asteroid_generic/frames/moving_14.png" id="21_5ww0j"]
 [ext_resource type="Texture2D" uid="uid://ckkhjmyjr5eqx" path="res://art/enemies/asteroids/asteroid_generic/frames/moving_15.png" id="22_hgcsq"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_muahl"]
-radius = 63.0
-height = 136.0
+[sub_resource type="CircleShape2D" id="CircleShape2D_1a3se"]
+radius = 70.0
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jhdbn"]
 animations = [{
@@ -125,11 +124,9 @@ script = ExtResource("1_1a3se")
 metadata/_edit_group_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2008069045]
-position = Vector2(263, 186)
-shape = SubResource("CapsuleShape2D_muahl")
+shape = SubResource("CircleShape2D_1a3se")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1969797895]
-position = Vector2(266, 176)
 sprite_frames = SubResource("SpriteFrames_jhdbn")
 animation = &"idle"
 
