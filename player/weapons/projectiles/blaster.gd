@@ -4,7 +4,7 @@ extends Area2D
 @export var radius := 5.0
 @export var color := Color.SKY_BLUE
 @export var damage := 1.0
-@export var knockback := 100
+@export var knockback := 100.0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:

@@ -38,20 +38,20 @@
 - Asteroids remaining after a restart is expected
 
 ## Known problems
-- Old bullet errors on hit: it calls `take_damage(damage)`, but two arguments are required. It then stays against the asteroid and repeats the error
-- Asteroid `VisibleOnScreenNotifier2D` is still at `(266, 176)` (hitbox and sprite are fixed)
-- Spawn path is now a rectangle, but covers 1152x648 of a 2304x1296 window
-- Spawn direction is overwritten by a random angle, so all asteroids head rightward (about -45 to 45 degrees)
+- Old bullet errors on hit: it calls `take_damage(damage)`, but two arguments are required. It then stays against the asteroid and repeats the error - removed weapon scene entirely
+- Asteroid `VisibleOnScreenNotifier2D` is still at `(266, 176)` (hitbox and sprite are fixed) - fixed position to 0,0
+- Spawn path is now a rectangle, but covers 1152x648 of a 2304x1296 window - no idea how to dynamically update path
+- Spawn direction is overwritten by a random angle, so all asteroids head rightward (about -45 to 45 degrees) 
 - Signal connections with no matching function:
-  - `weapon.tscn`: `body_entered`
-  - `asteroid.tscn`: `body_entered`
-  - `blaster.tscn`: notifier `draw`
-- `player.gd` always fires `Blaster`; the old `WEAPON` line is commented out
+  - `weapon.tscn`: `body_entered` - removed
+  - `asteroid.tscn`: `body_entered` - disconnected from scene
+  - `blaster.tscn`: notifier `draw` - disconnected from scene
+- `player.gd` always fires `Blaster`; the old `WEAPON` line is commented out - removed commented line.
 
 ## Cleanup
 - `.DS_Store` is ignored now, but 5 files are still tracked (`git rm --cached`)
-- Possible duplicate asteroid art directly in `art/enemies/` (check before deleting)
-- `knockback` is an integer; use `100.0` to allow decimals
+- Possible duplicate asteroid art directly in `art/enemies/` (check before deleting) - removed *.import
+- `knockback` is an integer; use `100.0` to allow decimals - fixed.
 - `score` is unused; `"moveing"` typo; `EnemyTimer` wait time is overridden by `ENEMY_SPAWN_TIME`
 
 ## Completed
