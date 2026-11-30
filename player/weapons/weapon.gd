@@ -11,8 +11,10 @@ func _ready() -> void:
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _physics_process(delta: float) -> void:		
-	move_and_collide(transform.x * speed * delta)
+func _physics_process(delta: float) -> void:
+	var collision = move_and_collide(global_transform.x * speed * delta)
+	if collision:
+		_on_hit(collision.get_collider())
 	
 func _on_draw() -> void:
 	draw_circle(Vector2.ZERO, radius, color)
@@ -20,10 +22,9 @@ func _on_draw() -> void:
 
 func _on_visible_on_screen_notifier_2d_screen_exited() -> void:
 	queue_free()
-
-func _on_body_entered(body: Node) -> void:
+	
+func _on_hit(body: Node) -> void:
 	print("hit: ", body.name)
 	if body.has_method("take_damage"):
 		body.take_damage(damage)
-		hide()
 		queue_free()
