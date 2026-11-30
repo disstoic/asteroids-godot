@@ -58,5 +58,5 @@ func _on_enemy_timer_timeout() -> void:
 	
 	
 func _on_player_shoot(projectile:  Node2D, spawn_transform: Transform2D) -> void:
-	add_child(projectile)
 	projectile.global_transform = spawn_transform
+	add_child(projectile)
