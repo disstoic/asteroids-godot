@@ -2,6 +2,7 @@
 - Engine: Godot 4.6 (Forward Plus), 2D top-down, GDScript
 - My experience: beginner in game development
 - Repo: https://github.com/disstoic/asteroids-godot
+- Last reviewed: 2026-11-30, commit `7b29bbe`
 
 ## Controls
 - Move: W A S D
@@ -12,8 +13,9 @@
 |---|---|
 | `main/` | Game start/restart, asteroid spawning, adds fired projectiles to the scene |
 | `player/` | `Area2D` ship; emits `shoot` and `hit` |
-| `player/weapons/` | `RigidBody2D` projectile, moved with `move_and_collide`, drawn as a red dot |
-| `enemies/` | `RigidBody2D` asteroid |
+| `player/weapons/weapon.*` | Old `RigidBody2D` projectile (not currently fired) |
+| `player/weapons/projectiles/blaster.*` | `Area2D` projectile (currently fired) |
+| `enemies/` | `RigidBody2D` asteroid with health and knockback |
 | `art/` | Player and asteroid sprites |
 
 ## Physics layers
@@ -21,38 +23,75 @@
 |---|---|---|
 | Player | 1 player | player, world, enemy |
 | Asteroid | 3 enemy | player, world, weapon |
-| Projectile | 4 weapon | world, enemy, weapon |
+| Both projectiles | 4 weapon | world, enemy |
 
 ## Working
 - 8-direction movement, kept inside the screen, with thrust animation
 - Shooting from the `Muzzle` marker (always upward; the ship does not rotate)
+- `Area2D` blaster: movement, hit detection, damage and knockback
+- Asteroid health (`max_health = 2`): knocked back if it survives, destroyed otherwise
 - Timed asteroid spawning with a random animation
-- One hit destroys an asteroid (`take_damage` ignores the damage amount)
 - Getting hit restarts the round immediately
 
-## Current goal
-Second weapon type using `Area2D`, compared with the `RigidBody2D` one.
-- [ * ] Build an `Area2D` projectile as a separate scene and script
-- [ ] Compare both: hit detection, pushing, bullet vs bullet, high speed
-- [ ] Add a shared `Projectile` base class and a piercing variant
-
-Later: split "weapon" (fire rate, firing pattern) from "projectile" (movement, hit).
+## Design decisions
+- The projectile sends damage and impulse; the asteroid decides how to react
+- Asteroids remaining after a restart is expected
 
 ## Known problems
-* Asteroid sprite, hitbox and screen notifier are offset from the scene origin (hitbox at 263,186)
-* Spawn path covers 1152x648 of a 2304x1296 window and is a triangle, so asteroids can appear mid-screen
-- Spawn direction is overwritten by a random angle, so all asteroids drift rightward
-* Projectiles that collide with each other stay stuck and print a message every physics tick
-* A projectile is only removed on hit if the target has `take_damage`
-- `body_entered` is connected in `weapon.tscn` and `asteroid.tscn`, but neither script has `_on_body_entered`
-- Asteroids remain after a restart - expected
+- Old bullet errors on hit: it calls `take_damage(damage)`, but two arguments are required. It then stays against the asteroid and repeats the error
+- Asteroid `VisibleOnScreenNotifier2D` is still at `(266, 176)` (hitbox and sprite are fixed)
+- Spawn path is now a rectangle, but covers 1152x648 of a 2304x1296 window
+- Spawn direction is overwritten by a random angle, so all asteroids head rightward (about -45 to 45 degrees)
+- Signal connections with no matching function:
+  - `weapon.tscn`: `body_entered`
+  - `asteroid.tscn`: `body_entered`
+  - `blaster.tscn`: notifier `draw`
+- `player.gd` always fires `Blaster`; the old `WEAPON` line is commented out
 
 ## Cleanup
-- `.DS_Store` files are committed - added to gitignore
+- `.DS_Store` is ignored now, but 5 files are still tracked (`git rm --cached`)
 - Possible duplicate asteroid art directly in `art/enemies/` (check before deleting)
-- `score` is declared but unused; `"moveing"` typo; `EnemyTimer` wait time is overridden by `ENEMY_SPAWN_TIME`
+- `knockback` is an integer; use `100.0` to allow decimals
+- `score` is unused; `"moveing"` typo; `EnemyTimer` wait time is overridden by `ENEMY_SPAWN_TIME`
 
-## Planned ideas
+## Completed
+- [x] `Area2D` projectile as a separate scene and script
+- [x] Asteroid hitbox and sprite centered
+- [x] Projectiles no longer detect each other
+- [x] Old bullet is removed after hitting something without `take_damage`
+- [x] Health and knockback
+
+## Next milestones
+Fix first: old bullet call, notifier position, spawn path and direction.
+
+### 1. Projectile inheritance
+- [ ] Compare both projectiles: hit detection, pushing, high speed
+- [ ] `Projectile` base class (`Area2D`): speed, damage, knockback, movement, hit handling
+- [ ] Blaster extends `Projectile`
+- [ ] Piercing variant that overrides only what happens after a hit
+- Done when: both `Area2D` shots work, with no copied movement or damage code
+
+### 2. Different weapon types
+- [ ] Separate weapon (fire rate, pattern) from projectile (movement, hit)
+- [ ] Single-shot weapon with a cooldown
+- [ ] Second weapon, such as a spread shot
+- [ ] Switch weapons with a key
+- Done when: a new weapon can be added without changing movement or projectile code
+
+### 3. Different asteroid types
+- [ ] Base asteroid with exported health, speed range and knockback resistance
+- [ ] At least 3 variants (for example small/fast, normal, large/tough) as inherited scenes
+- [ ] Spawner picks from a list, with different chances
+- Done when: a new variant can be added in the editor without changing spawn logic
+
+### 4. Asteroid destroy animation
+- [ ] Add a non-looping `destroyed` animation to `SpriteFrames` (frames already exist)
+- [ ] Keep it out of the random choice made in `_ready()`
+- [ ] On death: ignore further hits, disable collision (deferred), stop movement
+- [ ] Remove the asteroid when `animation_finished` fires
+- Done when: it plays once, cannot hit anything while playing, then disappears
+
+## Planned ideas (later)
 - More enemy types, skills, inventory
 
 ## Art style
