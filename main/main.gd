@@ -6,6 +6,7 @@ extends Node
 var ENEMY_SPAWN_TIME = 2.0
 
 var score
+var player
 
 func _ready():
 	new_game()
@@ -15,14 +16,17 @@ func _on_player_hit() -> void:
 
 func game_over() -> void:
 	$EnemyTimer.stop()
-	new_game()
+	new_game.call_deferred()
 	
 func new_game() -> void: 
-	var player = PLAYER.instantiate()
-	player.start($StartPosition.position)
-	player.connect("shoot", _on_player_shoot)
-	player.connect("hit", _on_player_hit)
-	add_child(player)
+	if player == null:
+		player = PLAYER.instantiate()
+		player.start($StartPosition.position)
+		player.connect("shoot", _on_player_shoot)
+		player.connect("hit", _on_player_hit)
+		add_child(player)
+	else:
+		player.start($StartPosition.position)
 	$StartTimer.start()
 
 
