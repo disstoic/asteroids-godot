@@ -27,4 +27,4 @@ func _on_hit(body: Node) -> void:
 	print("hit: ", body.name)
 	if body.has_method("take_damage"):
 		body.take_damage(damage)
-		queue_free()
+	queue_free()
