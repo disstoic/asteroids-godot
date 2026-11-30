@@ -32,23 +32,23 @@
 
 ## Current goal
 Second weapon type using `Area2D`, compared with the `RigidBody2D` one.
-- [ ] Build an `Area2D` projectile as a separate scene and script
+- [ * ] Build an `Area2D` projectile as a separate scene and script
 - [ ] Compare both: hit detection, pushing, bullet vs bullet, high speed
 - [ ] Add a shared `Projectile` base class and a piercing variant
 
 Later: split "weapon" (fire rate, firing pattern) from "projectile" (movement, hit).
 
 ## Known problems
-- Asteroid sprite, hitbox and screen notifier are offset from the scene origin (hitbox at 263,186)
-- Spawn path covers 1152x648 of a 2304x1296 window and is a triangle, so asteroids can appear mid-screen
+* Asteroid sprite, hitbox and screen notifier are offset from the scene origin (hitbox at 263,186)
+* Spawn path covers 1152x648 of a 2304x1296 window and is a triangle, so asteroids can appear mid-screen
 - Spawn direction is overwritten by a random angle, so all asteroids drift rightward
-- Projectiles that collide with each other stay stuck and print a message every physics tick
-- A projectile is only removed on hit if the target has `take_damage`
+* Projectiles that collide with each other stay stuck and print a message every physics tick
+* A projectile is only removed on hit if the target has `take_damage`
 - `body_entered` is connected in `weapon.tscn` and `asteroid.tscn`, but neither script has `_on_body_entered`
-- Asteroids remain after a restart
+- Asteroids remain after a restart - expected
 
 ## Cleanup
-- `.DS_Store` files are committed
+- `.DS_Store` files are committed - added to gitignore
 - Possible duplicate asteroid art directly in `art/enemies/` (check before deleting)
 - `score` is declared but unused; `"moveing"` typo; `EnemyTimer` wait time is overridden by `ENEMY_SPAWN_TIME`
 
