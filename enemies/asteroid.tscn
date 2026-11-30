@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://dfrdwqei2v5hy"]
 
-[ext_resource type="Script" uid="uid://dqlpwmek2uv0w" path="res://enemies/asteroid.gd" id="1_t27bj"]
 [ext_resource type="Texture2D" uid="uid://lf1lunp1ausc" path="res://art/enemies/asteroids/asteroid_generic/frames/idle_00.png" id="2_nvamf"]
 [ext_resource type="Texture2D" uid="uid://crvtlv76lanr8" path="res://art/enemies/asteroids/asteroid_generic/frames/idle_01.png" id="3_uq7ka"]
 [ext_resource type="Texture2D" uid="uid://bi5r4pqxi5at8" path="res://art/enemies/asteroids/asteroid_generic/frames/idle_02.png" id="4_1a3se"]
@@ -113,22 +112,19 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="asteroid" type="Node2D" unique_id=964805791]
-
-[node name="RigidBody2D" type="RigidBody2D" parent="." unique_id=456104860]
-position = Vector2(266, 176)
-collision_mask = 0
+[node name="asteroid" type="RigidBody2D" unique_id=1150623706]
 gravity_scale = 0.0
-script = ExtResource("1_t27bj")
-metadata/_edit_group_ = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RigidBody2D" unique_id=2008069045]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2008069045]
+position = Vector2(266, 176)
 shape = SubResource("CapsuleShape2D_muahl")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="RigidBody2D" unique_id=1969797895]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1969797895]
+position = Vector2(266, 176)
 sprite_frames = SubResource("SpriteFrames_jhdbn")
 animation = &"idle"
 
-[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="RigidBody2D" unique_id=1584413239]
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1584413239]
+position = Vector2(266, 176)
 
-[connection signal="screen_exited" from="RigidBody2D/VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]
