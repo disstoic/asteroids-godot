@@ -5,6 +5,7 @@ signal shoot
 
 @export var speed = 400 # How fast the player will move (pixels/sec).
 @export var blaster_scene: PackedScene
+@export var WEAPON: PackedScene
 
 var screen_size # Size of the game window.
 var move_distance = 1
@@ -28,7 +29,7 @@ func _process(delta: float) -> void:
 		velocity.y -= move_distance	
 	
 	if Input.is_action_just_pressed("shoot"):
-		shoot.emit(blaster_scene.instantiate(), $Muzzle.global_transform)
+		shoot.emit(WEAPON.instantiate(), $Muzzle.global_transform)
 		
 	if velocity.length() > 0:
 		velocity = velocity.normalized() * speed

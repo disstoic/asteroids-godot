@@ -3,8 +3,11 @@
 [ext_resource type="Script" uid="uid://bn053dp55hmbk" path="res://player/projectiles/blaster.gd" id="1_kaga5"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_30k15"]
+height = 20.0
 
 [node name="blaster" type="RigidBody2D" unique_id=1459463522]
+collision_layer = 8
+collision_mask = 6
 gravity_scale = 0.0
 script = ExtResource("1_kaga5")
 

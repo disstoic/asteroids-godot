@@ -9,12 +9,15 @@ extends RigidBody2D
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	#top_level = true
+	body_entered.connect(_on_body_entered)
+	print("projectile ready | layer: ", collision_layer, " mask: ", collision_mask)
+	# keep your other code
 	pass
 	
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:		
-	position += transform.x * speed * delta
+func _physics_process(delta: float) -> void:		
+	move_and_collide(transform.x * speed * delta)
 
 
 func _on_draw() -> void:
@@ -22,6 +25,7 @@ func _on_draw() -> void:
 
 
 func _on_body_entered(body: Node) -> void:
+	print("hit: ", body.name)
 	if body.has_method("take_damage"):
 		body.take_damage(damage)
 	queue_free()
