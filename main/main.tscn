@@ -6,9 +6,9 @@
 
 [sub_resource type="Curve2D" id="Curve2D_c651c"]
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, 8, 16, 0, 0, 0, 0, 1152, 8, 0, 0, 0, 0, 1152, 648, 0, 0, 0, 0, 8, 16)
+"points": PackedVector2Array(0, 0, 0, 0, 8, 16, 0, 0, 0, 0, 1152, 8, 0, 0, 0, 0, 1152, 648, 0, 0, 0, 0, 8, 648, 0, 0, 0, 0, 8, 16)
 }
-point_count = 4
+point_count = 5
 
 [node name="Main" type="Node" unique_id=109459905]
 script = ExtResource("1_pjrb6")
