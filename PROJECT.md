@@ -50,8 +50,8 @@
 
 ## Cleanup
 - `.DS_Store` is ignored now, but 5 files are still tracked (`git rm --cached`)
-- Possible duplicate asteroid art directly in `art/enemies/` (check before deleting)
-- `knockback` is an integer; use `100.0` to allow decimals
+- Possible duplicate asteroid art directly in `art/enemies/` (check before deleting) - removed *.import
+- `knockback` is an integer; use `100.0` to allow decimals - fixed.
 - `score` is unused; `"moveing"` typo; `EnemyTimer` wait time is overridden by `ENEMY_SPAWN_TIME`
 
 ## Completed
