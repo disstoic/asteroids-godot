@@ -4,7 +4,6 @@ signal hit
 signal shoot
 
 @export var speed = 400 # How fast the player will move (pixels/sec).
-@export var blaster_scene: PackedScene
 @export var WEAPON: PackedScene
 
 var screen_size # Size of the game window.
