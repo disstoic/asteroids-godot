@@ -1,19 +1,7 @@
-[gd_scene format=3 uid="uid://cfu870ihur44h"]
+[gd_scene format=3 uid="uid://il38jkfl00cu"]
 
+[ext_resource type="PackedScene" uid="uid://bnqmbio4g4w6e" path="res://player/weapons/projectiles/projectile_base.tscn" id="1_j8cuv"]
 [ext_resource type="Script" uid="uid://cumpqfpa5gijd" path="res://player/weapons/projectiles/blaster.gd" id="1_kaga5"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_30k15"]
-
-[node name="Blaster" type="Area2D" unique_id=1514406314]
-collision_layer = 8
-collision_mask = 6
+[node name="blaster" unique_id=941755238 instance=ExtResource("1_j8cuv")]
 script = ExtResource("1_kaga5")
-radius = 10.0
-color = Color(0.3020199, 0.62433726, 0.16746682, 1)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1319412071]
-shape = SubResource("CircleShape2D_30k15")
-
-[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1380767406]
-
-[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]
