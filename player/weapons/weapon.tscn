@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://cc67mia4sisrn"]
+
+[ext_resource type="Script" uid="uid://cb0nuv2rcpn66" path="res://player/weapons/weapon.gd" id="1_qwq0i"]
+
+[node name="weapon" type="Node2D" unique_id=713164373]
+script = ExtResource("1_qwq0i")
+
+[node name="CooldownTimer" type="Timer" parent="." unique_id=1096930728]
+one_shot = true

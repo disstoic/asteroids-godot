@@ -22,7 +22,6 @@ func new_game() -> void:
 	if player == null:
 		player = PLAYER.instantiate()
 		player.start($StartPosition.position)
-		player.connect("shoot", _on_player_shoot)
 		player.connect("hit", _on_player_hit)
 		add_child(player)
 	else:
@@ -55,8 +54,3 @@ func _on_enemy_timer_timeout() -> void:
 	asteroid.linear_velocity = velocity.rotated(direction)
 	
 	add_child(asteroid)
-	
-	
-func _on_player_shoot(projectile:  Node2D, spawn_transform: Transform2D) -> void:
-	projectile.global_transform = spawn_transform
-	add_child(projectile)
