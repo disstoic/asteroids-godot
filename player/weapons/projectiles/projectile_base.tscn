@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bnqmbio4g4w6e"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_g4ukp"]
+
+[node name="projectile_base" type="Area2D" unique_id=941755238]
+collision_layer = 8
+collision_mask = 6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1904273019]
+shape = SubResource("CircleShape2D_g4ukp")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=2087918047]
