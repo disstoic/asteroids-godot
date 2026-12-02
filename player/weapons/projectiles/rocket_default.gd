@@ -1,14 +1,18 @@
 extends Projectile
 
+@export var blast_radius := 10.0
+@export var ammo := 100
+@export var explosion_aoe: PackedScene
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-	
 func _draw() -> void:
 	pass
 
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+func hit_body(body:Node2D) -> void:
+	explode()
+	
+func explode() -> void:
+	var blast: Explosion_aoe  = explosion_aoe.instantiate()
+	blast.global_position = global_position
+	get_parent().add_child.call_deferred(blast)
+	
+	

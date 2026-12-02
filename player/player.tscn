@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://il38jkfl00cu" path="res://player/weapons/projectiles/blaster.tscn" id="3_rgyib"]
 [ext_resource type="Texture2D" uid="uid://coqagum6cj0pt" path="res://art/player/player_thrust_2.png" id="5_g6k8r"]
 [ext_resource type="Texture2D" uid="uid://cwxdabwhd1s07" path="res://art/player/player_thrust_3.png" id="6_boad6"]
+[ext_resource type="PackedScene" uid="uid://c07l4g1si1kf6" path="res://player/weapons/projectiles/rocket_default.tscn" id="9_8t03j"]
 [ext_resource type="PackedScene" uid="uid://cc67mia4sisrn" path="res://player/weapons/weapon.tscn" id="9_hg6s5"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g6k8r"]
@@ -80,8 +81,12 @@ projectile = ExtResource("3_rgyib")
 
 [node name="LeftRocketLauncher" parent="." unique_id=713164373 instance=ExtResource("9_hg6s5")]
 position = Vector2(-66, -18)
+rotation = -1.5707964
+projectile = ExtResource("9_8t03j")
 
 [node name="RightRocketLauncher" parent="." unique_id=2056908804 instance=ExtResource("9_hg6s5")]
 position = Vector2(68, -17)
+rotation = -1.5707964
+projectile = ExtResource("9_8t03j")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
