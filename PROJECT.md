@@ -65,17 +65,18 @@
 Fix first: old bullet call, notifier position, spawn path and direction.
 
 ### 1. Projectile inheritance
-- [ ] Compare both projectiles: hit detection, pushing, high speed
-- [ ] `Projectile` base class (`Area2D`): speed, damage, knockback, movement, hit handling
-- [ ] Blaster extends `Projectile`
-- [ ] Piercing variant that overrides only what happens after a hit
+- [x] Compare both projectiles: hit detection, pushing, high speed
+- [x] `Projectile` base class (`Area2D`): speed, damage, knockback, movement, hit handling
+- [x] Blaster extends `Projectile`
+- [x] Piercing variant that overrides only what happens after a hit
 - Done when: both `Area2D` shots work, with no copied movement or damage code
+- [+] Add base projectile scene with shared collision layer, masks, variables.
 
 ### 2. Different weapon types
 - [ ] Separate weapon (fire rate, pattern) from projectile (movement, hit)
-- [ ] Single-shot weapon with a cooldown
-- [ ] Second weapon, such as a spread shot
-- [ ] Switch weapons with a key
+- [y] Single-shot weapon with a cooldown
+- [y] Second weapon, such as a spread shot - rocket launcher
+- [ ] Switch weapons with a key - won't implement
 - Done when: a new weapon can be added without changing movement or projectile code
 
 ### 3. Different asteroid types
