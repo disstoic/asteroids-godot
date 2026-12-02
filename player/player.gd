@@ -27,6 +27,12 @@ func _process(delta: float) -> void:
 	
 	if Input.is_action_just_pressed("shoot"):	
 		$MainWeapon.shoot()
+		
+	if Input.is_action_just_pressed("skill_shot_1"):
+		if($LeftRocketLauncher.onCooldown()):
+			$RightRocketLauncher.shoot()
+		else:
+			$LeftRocketLauncher.shoot()
 
 	if velocity.length() > 0:
 		velocity = velocity.normalized() * speed

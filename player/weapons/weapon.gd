@@ -5,7 +5,7 @@ extends Node2D
 @export var projectile: PackedScene
 
 func shoot() -> void:
-	if not $CooldownTimer.is_stopped(): 
+	if onCooldown(): 
 		print($CooldownTimer.time_left)
 		return
 	
@@ -13,3 +13,6 @@ func shoot() -> void:
 	get_tree().current_scene.add_child(shot)
 	shot.global_transform = global_transform
 	$CooldownTimer.start(cooldown)
+
+func onCooldown() -> bool:
+	return not $CooldownTimer.is_stopped()
