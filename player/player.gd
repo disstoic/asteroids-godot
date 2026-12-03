@@ -38,7 +38,7 @@ func _process(delta: float) -> void:
 		velocity = velocity.normalized() * speed
 		if state == "idle":
 			$AnimatedSprite2D.play()
-		state = "moveing"
+		state = "moving"
 	else:
 		$AnimatedSprite2D.stop()
 		state = "idle"
