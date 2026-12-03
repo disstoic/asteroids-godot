@@ -106,16 +106,17 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
   - me: added to `.gitignore`
   - claude: 4 are still tracked (`art/`, `art/enemies/`, `art/enemies/asteroids/`, `art/player/`). Run `git rm --cached` on each
   - me: ran git rm --cached on the files mentioned.
-- [~] Duplicate asteroid art in `art/enemies/`
+- [x] Duplicate asteroid art in `art/enemies/`
   - me: removed *.import
   - claude: the pushed repo still has the 3 PNGs and their `.import` files. They are byte-identical to the ones in `asteroid_generic/` and nothing references them (checked by path and by UID). Delete them in the FileSystem dock
+  - me: Removed the arteoid art outside `asteroid_generic/`
 - [x] `knockback` as integer
   - me: fixed
   - claude: `knockback := 100.0`
 - [ ] `score` is declared but never used (`main.gd`)
-- [ ] `"moveing"` typo in `player.gd`
+- [x] `"moveing"` typo in `player.gd`
 - [ ] `EnemyTimer` wait time (0.5 in the scene) is overridden by `ENEMY_SPAWN_TIME` (2.0)
-- [ ] `print($CooldownTimer.time_left)` in `weapon.gd` is left from debugging
+- [x] `print($CooldownTimer.time_left)` in `weapon.gd` is left from debugging
 - [ ] Leftover template comments (`# Replace with function body.`) in `projectile.gd`, `explosion_aoe.gd`
 
 ## Naming conventions

@@ -17,8 +17,8 @@ func _physics_process(delta: float) -> void:
 	global_position += global_transform.x * delta * speed
 
 func _on_draw() -> void:
-	draw_circle(Vector2.ZERO, radius, color) # Replace with function body.
-
+	draw_circle(Vector2.ZERO, radius, color)
+	
 func _on_visible_on_screen_notifier_2d_screen_exited() -> void:
 	queue_free()
 

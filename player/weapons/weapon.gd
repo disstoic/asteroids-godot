@@ -6,7 +6,6 @@ extends Node2D
 
 func shoot() -> void:
 	if onCooldown(): 
-		print($CooldownTimer.time_left)
 		return
 	
 	var shot = projectile.instantiate()

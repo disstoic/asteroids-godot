@@ -24,4 +24,4 @@ func after_blast():
 
 
 func _on_draw() -> void:
-	draw_circle(Vector2.ZERO, radius, Color.WEB_MAROON) # Replace with function body.
+	draw_circle(Vector2.ZERO, radius, Color.WEB_MAROON)
