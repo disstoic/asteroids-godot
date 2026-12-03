@@ -102,9 +102,10 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
   - claude: `after_hit()` checks `== 0` after subtracting 1; use `<= 0`
 
 ## Cleanup
-- [~] `.DS_Store` files
+- [x] `.DS_Store` files
   - me: added to `.gitignore`
   - claude: 4 are still tracked (`art/`, `art/enemies/`, `art/enemies/asteroids/`, `art/player/`). Run `git rm --cached` on each
+  - me: ran git rm --cached on the files mentioned.
 - [~] Duplicate asteroid art in `art/enemies/`
   - me: removed *.import
   - claude: the pushed repo still has the 3 PNGs and their `.import` files. They are byte-identical to the ones in `asteroid_generic/` and nothing references them (checked by path and by UID). Delete them in the FileSystem dock
