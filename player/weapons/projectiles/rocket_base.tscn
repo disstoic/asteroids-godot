@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://c07l4g1si1kf6"]
+
+[ext_resource type="PackedScene" uid="uid://bnqmbio4g4w6e" path="res://player/weapons/projectiles/projectile_base.tscn" id="1_r84nj"]
+[ext_resource type="Script" uid="uid://ccixyk8jwpsuc" path="res://player/weapons/projectiles/rocket_base.gd" id="2_5u6tb"]
+[ext_resource type="PackedScene" uid="uid://dc6po40502a3x" path="res://player/weapons/aoe/rocket_explosion.tscn" id="3_5u6tb"]
+[ext_resource type="Texture2D" uid="uid://bbjxees03t5iy" path="res://art/player/weapons/projectiles/projectile_rocket_dart_64.svg" id="3_ubag7"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4ljkf"]
+radius = 12.0
+height = 60.0
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hoe7q"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_ubag7")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="RocketBase" unique_id=941755238 instance=ExtResource("1_r84nj")]
+script = ExtResource("2_5u6tb")
+rocket_explosion_scene = ExtResource("3_5u6tb")
+
+[node name="CollisionShape2D" parent="." index="0" unique_id=1904273019]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_4ljkf")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." index="2" unique_id=960166159]
+sprite_frames = SubResource("SpriteFrames_hoe7q")

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dc6po40502a3x"]
 
-[ext_resource type="Script" uid="uid://0mnlxsccwyfs" path="res://player/weapons/aoe/explosion_aoe.gd" id="1_cdjjx"]
+[ext_resource type="Script" uid="uid://0mnlxsccwyfs" path="res://player/weapons/aoe/rocket_explosion.gd" id="1_cdjjx"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_cdjjx"]
 resource_local_to_scene = true

@@ -1,4 +1,4 @@
-class_name Explosion_aoe
+class_name RocketExplosion
 extends Area2D
 
 @export var radius :=  400.0
@@ -7,6 +7,7 @@ extends Area2D
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	print("Rocket ready")
 	var shape = CircleShape2D.new()
 	shape.radius = radius
 	$CollisionShape2D.shape = shape
@@ -14,6 +15,7 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	
 	for body in get_overlapping_bodies():
+		print(body.name + "in blast radius")
 		if body.has_method("take_damage"):
 			var impulse = knockback * global_transform.x
 			body.take_damage(damage, impulse)
