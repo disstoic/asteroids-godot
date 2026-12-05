@@ -16,7 +16,6 @@ asteroid_scene = ExtResource("2_c651c")
 PLAYER = ExtResource("2_xwkvk")
 
 [node name="EnemyTimer" type="Timer" parent="." unique_id=1357066439]
-one_shot = true
 
 [node name="StartTimer" type="Timer" parent="." unique_id=548651398]
 wait_time = 2.0
