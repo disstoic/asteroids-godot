@@ -2,7 +2,7 @@
 - Engine: Godot 4.6 (Forward Plus), 2D top-down, GDScript
 - My experience: advanced in web development (TypeScript, PHP, SQL); beginner in game development
 - Repo: https://github.com/disstoic/asteroids-godot
-- Last reviewed: 2026-12-02, commit `784b740`
+- Last reviewed: 2026-12-05, commit `915282f`
 
 ## Legend
 How we talk to each other in this file. Edit it freely; at each review Claude reads your marks and comments, checks the code, and updates the file.
@@ -43,9 +43,9 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 |---|---|
 | `main/` | Game start/restart, asteroid spawning |
 | `player/` | `Area2D` ship, emits `hit`; owns three `Weapon` nodes |
-| `player/weapons/weapon.*` | `Weapon` (`Node2D`): cooldown timer, spawns its projectile at its own position |
-| `player/weapons/projectiles/` | `Projectile` base class (`projectile.gd`), base scene, `blaster`, `piercing_shot` (unused), `rocket_default` |
-| `player/weapons/aoe/` | `explosion_aoe`: area damage |
+| `weapons/weapon.*` | `Weapon` (`Node2D`): cooldown timer, spawns its projectile at its own position |
+| `weapons/projectiles/` | `Projectile` base class (`projectile.gd`), base scene, `blaster`, `piercing_shot` (unused), `rocket_base` |
+| `weapons/aoe/` | `rocket_explosion` (`RocketExplosion`): area damage and push |
 | `enemies/` | `RigidBody2D` asteroid with health and knockback |
 | `art/` | Player, asteroid and rocket art |
 
@@ -63,7 +63,7 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 - `Weapon`: per-weapon cooldown (all three use the default 1.0 s; `player.tscn` doesn't override it)
 - `Projectile` base class with `hit_body()` and `after_hit()` hooks; blaster uses it as is, piercing shot overrides `after_hit()`, rocket overrides `hit_body()`
 - Asteroid health (`max_health = 2`): knocked back if it survives, destroyed otherwise
-- Rocket spawns an explosion that damages asteroids in its radius
+- Rocket spawns an explosion that pushes asteroids away from its center (damage is currently 0, see Known problems)
 - Timed asteroid spawning with a random animation
 - Getting hit restarts the round
 
@@ -82,43 +82,61 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 - [ ] (bug) Spawn path covers 1152x648 of a 2304x1296 window
   - me: no idea how to dynamically update path
   - claude: still true in the latest run (spawn positions 8..1152 by 8..648). See "Spawn along the screen edges"
+  - claude: checked again at `915282f`: unchanged
 - [ ] (bug) Spawn direction is overwritten by a random angle, so all asteroids head rightward
   - claude: still true; 200 test spawns all had headings between -45 and 45 degrees, whichever edge they spawned on
+  - claude: checked again: 200 spawns, headings -45 to 45 degrees
 - [x] Signal connections with no matching function (weapon, asteroid, blaster scenes)
   - me: removed/disconnected
   - claude: confirmed; every connection left in the scenes has a matching function
 - [x] `player.gd` always fired the blaster
   - me: removed commented line
   - claude: it now uses the `Weapon` nodes
-- [x] (bug) Rocket's `blast_radius` (10) and `ammo` are never used
+- [~] (bug) Rocket's `blast_radius` (10) and `ammo` are never used
   - claude: the explosion always has its own defaults (radius 400, damage 50, knockback 20). Pass the values from the rocket, or remove the unused ones
+  - claude: radius and damage are now passed and `ammo` is used, but see the three new rocket and ammo bugs above
 - [x] (bug) Explosion pushes everything to the right
   - claude: it uses its own `global_transform.x`. In a test with asteroids on all four sides, every one got velocity (20, 0). Push away from the blast's center instead
+  - claude: confirmed fixed: asteroids on all four sides were pushed straight outward
 - [x] (bug) Rocket still draws the red projectile dot on top of its sprite
   - claude: `rocket_default.gd` overrides `_draw()` with `pass`, but the base class connects the `draw` signal to `_on_draw`. A test confirmed the signal still fires
+  - claude: confirmed in code: `_on_draw()` is now overridden with `pass`
 - [ ] (bug) Explosion is effectively invisible
   - claude: it draws one circle and is freed right after the first overlap check, about 1-2 physics frames. Fixed by the explosion animation topic below
 - [x] (bug) `piercing_shot` is never removed by a hit if `pierce_count` starts at 0 or below
   - claude: `after_hit()` checks `== 0` after subtracting 1; use `<= 0`
+  - claude: confirmed: now `<= 0`
+- [ ] (bug) Rockets deal no damage
+  - claude: `blast_damage` defaults to 0.0 in `rocket_base.gd` and `rocket_base.tscn` doesn't set it, so it replaces the explosion's 50. In a test both asteroids kept health 2. Set it in the Inspector or change the default
+- [ ] (bug) Weapon fires without limit once ammo runs out
+  - claude: `if is_on_cooldown() and ammo > 0: return` lets every call through when `ammo <= 0`. With `ammo = 1`, 10 instant calls spawned 10 shots and left -9. Return if on cooldown **or** out of ammo
+- [ ] (bug) Rocket's `knockback` isn't passed to the explosion
+  - claude: the explosion uses its own 400; the rocket's value (100) has no effect
 
 ## Cleanup
 - [x] `.DS_Store` files
   - me: added to `.gitignore`
   - claude: 4 are still tracked (`art/`, `art/enemies/`, `art/enemies/asteroids/`, `art/player/`). Run `git rm --cached` on each
   - me: ran git rm --cached on the files mentioned.
+  - claude: confirmed: none tracked
 - [x] Duplicate asteroid art in `art/enemies/`
   - me: removed *.import
   - claude: the pushed repo still has the 3 PNGs and their `.import` files. They are byte-identical to the ones in `asteroid_generic/` and nothing references them (checked by path and by UID). Delete them in the FileSystem dock
   - me: Removed the arteoid art outside `asteroid_generic/`
+  - claude: confirmed. The three sheet PNGs inside `asteroid_generic/` aren't referenced by any scene; keep them for the sheet exercise or delete later
 - [x] `knockback` as integer
   - me: fixed
   - claude: `knockback := 100.0`
-- [ ] `score` is declared but never used (`main.gd`)
+- [x] `score` is declared but never used (`main.gd`)
+  - claude: removed
 - [x] `"moveing"` typo in `player.gd`
-- [ ] `EnemyTimer` wait time (0.5 in the scene) is overridden by `ENEMY_SPAWN_TIME` (2.0)
+- [~] `EnemyTimer` wait time (0.5 in the scene) is overridden by `ENEMY_SPAWN_TIME` (2.0)
   - me: not sure how to fix that. reset the wait time to default 1.0.
+  - claude: still two sources: the code starts it with 2.0. Either call `$EnemyTimer.start()` with no argument and set Wait Time to 2.0 in the Inspector (delete the variable), or keep an `@export var` and treat the scene value as unused
 - [x] `print($CooldownTimer.time_left)` in `weapon.gd` is left from debugging
+  - claude: confirmed removed
 - [x] Leftover template comments (`# Replace with function body.`) in `projectile.gd`, `explosion_aoe.gd`
+  - claude: confirmed in those two files
 
 ## Naming conventions
 Godot's [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html) is the reference. I couldn't load the page body when writing this, so the table below is from my knowledge of it; check it against the guide.
@@ -136,9 +154,12 @@ Godot's [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/
 
 Issues in the project:
 - [x] (naming) `class_name Explosion_aoe` should be `PascalCase`, e.g. `ExplosionAoe` or just `Explosion`
+  - claude: confirmed: `RocketExplosion`
 - [x] (naming) `onCooldown()` should be `is_on_cooldown()` (functions are `snake_case`, booleans read as questions)
+  - claude: confirmed
 - [ ] (naming) `PLAYER` (an `@export` variable in `main.gd`) should be `player_scene`; `ENEMY_SPAWN_TIME` is a variable, so make it a `const` or an `@export var enemy_spawn_time`
-- [ ] (naming) Root nodes are lowercase in scenes (`player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `rocket_default`...) while others are `PascalCase` (`MainWeapon`, `EnemyTimer`). Use `PascalCase` for all node names; files stay `snake_case`
+- [~] (naming) Root nodes are lowercase in scenes (`player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `rocket_default`...) while others are `PascalCase` (`MainWeapon`, `EnemyTimer`). Use `PascalCase` for all node names; files stay `snake_case`
+  - claude: `RocketBase` is done; `player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `piercing_shot`, `projectile_base` remain
 - [ ] (naming) `projectile.gd` and `projectile_base.tscn` don't match. Rename the scene to `projectile.tscn` (in the editor)
 - [ ] (naming) `state` holds strings (`"idle"`, `"moveing"`). Use an `enum State { IDLE, MOVING }`
 - [ ] (naming) `move_distance` in `player.gd` is a direction step of 1, not a distance. Remove it or rename it
@@ -147,15 +168,18 @@ Issues in the project:
 - [ ] (naming) Long callback names such as `_on_visible_on_screen_notifier_2d_screen_exited`. Fine when the editor makes them; for ones you connect in code, shorter names like `_on_screen_exited` read better
 - [ ] (style) Missing type hints: `var health`, `var score`, `var player`, `var screen_size`, `speed = 600`, `var velocity = Vector2.ZERO;` (also drop the semicolon)
 - [ ] (style) `player.connect("hit", _on_player_hit)` should be `player.hit.connect(_on_player_hit)`: the editor can then catch typos
-- [ ] (style) Unused parameter `body` in `rocket_default.gd`'s `hit_body()`. Name it `_body`
+- [x] (style) Unused parameter `body` in `rocket_default.gd`'s `hit_body()`. Name it `_body`
+  - claude: now `_body`
 
 ## Project structure review
 - [x] (structure) `weapons/` lives inside `player/`, but projectiles and explosions aren't player-only (a mine, or an exploding asteroid, would reuse them). Move it to the top level
+  - claude: confirmed moved to the top level; the project imports and runs headless in Godot 4.6
 - [ ] (structure) `aoe/` is an abbreviation that doesn't match the class. Use `explosions/`
 - [ ] (structure) `player.gd` calls weapons by node name (`$MainWeapon`, `$LeftRocketLauncher`), so adding a weapon means editing `player.gd`. This is what keeps the "new weapon without changing other code" goal open
 - [ ] (structure) `art/` is organized differently from the code folders (`art/player/weapons/projectiles/` today). Make it mirror the code folders after the move
 - [ ] (structure) `piercing_shot` isn't fired by any weapon yet; use it in a `Weapon` or remove it for now
-- [ ] (structure) Tracked `.DS_Store` files and unreferenced duplicate art (see Cleanup)
+- [x] (structure) Tracked `.DS_Store` files and unreferenced duplicate art (see Cleanup)
+  - claude: done, see Cleanup
 
 Suggested layout (not a rule, a target):
 
@@ -182,19 +206,10 @@ Do every move in Godot's **FileSystem** dock so scenes and `.import` files follo
 - [x] Health and knockback
 - [x] `Projectile` base class, blaster extends it, piercing variant, base projectile scene
 - [x] Weapon scene with cooldown; rocket launchers as a second weapon
+- [x] Milestone 1, projectile inheritance: all `Area2D` shots share movement and damage code
 
 ## Next milestones
-Suggested order: quick fixes and naming, then explosion bugs, then the animation topic, then the three animations, then asteroid types. The animation topic first means you pick the right tool for each animation.
-
-### 1. Projectile inheritance (nearly done)
-- [x] Compare both projectiles: hit detection, pushing, high speed
-- [x] `Projectile` base class (`Area2D`): speed, damage, knockback, movement, hit handling
-- [x] Blaster extends `Projectile`
-- [x] Piercing variant that overrides only what happens after a hit
-- [x] Base projectile scene with shared collision layer, masks and variables
-- [x] Fix the leftovers: rocket's red dot, `pierce_count <= 0` (see Known problems)
-- Done when: all `Area2D` shots work, with no copied movement or damage code
-  - claude: `blaster.gd` is just `extends Projectile`, `piercing_shot` overrides only `after_hit()`, and the rocket only `hit_body()`
+Suggested order: the rocket damage and ammo bugs, quick fixes and naming, then the animation topic, then the three animations, then asteroid types. The animation topic first means you pick the right tool for each animation.
 
 ### 2. Different weapon types
 - [~] Separate weapon (fire rate, pattern) from projectile (movement, hit)
@@ -205,6 +220,7 @@ Suggested order: quick fixes and naming, then explosion bugs, then the animation
 - [-] Switch weapons with a key
   - me: won't implement
 - [?] Do you still want a spread shot (or burst) as a firing pattern? It would finish the separation above
+  - claude: still open
 - [ ] (structure) Player doesn't need to know weapon names (see Project structure review)
 - Done when: a new weapon can be added without changing movement or projectile code
 
@@ -233,16 +249,21 @@ Suggested order: quick fixes and naming, then explosion bugs, then the animation
 - Done when: no jump between frames, thrust starts and stops smoothly, and the hitbox and weapon positions are unaffected
 
 ### 6. Rocket explosion
-- [x] (bug) Pass `blast_radius` (and damage, knockback) from the rocket to the explosion; decide what to do with `ammo`
+- [~] (bug) Pass `blast_radius` (and damage, knockback) from the rocket to the explosion; decide what to do with `ammo`
   - claude: see the earlier chat about blast initialization (typed variable with defaults, then a settings resource when there are more variants)
+  - claude: radius and damage passed; damage value is 0 and knockback isn't passed
 - [x] (bug) Push away from the explosion's center
+  - claude: confirmed
 - [x] (bug) Remove the red dot from the rocket
 - [ ] (art) Explosion animation that scales to the blast radius
 - [ ] Explosion damages once, at the start; the node is freed when the animation finishes (`animation_finished`), not right after the overlap check
-- [x] (naming) Rename `Explosion_aoe` and its folder
+- [~] (naming) Rename `Explosion_aoe` and its folder
+  - claude: class and files renamed; the folder is still `aoe/`
 - Done when: the rocket's radius setting changes both damage area and visuals, asteroids are pushed outward, and the effect is visible for its whole animation
 
 ### 7. Animation toolbox (learning topic)
+Step-by-step plan with questions and hints: `animation_toolbox_plan.md`. Practice art: `art/toolbox/` (copy from `toolbox_art.zip`).
+
 - [ ] (learn) Compare the three tools by building one tiny example with each: `AnimatedSprite2D` (frame by frame), `AnimationPlayer` (any property over time, plus calling methods), `Tween` (code, one-shot effects)
 - [ ] (learn) Sprite sheet vs separate frames: importing, pivot and offset, why frame size matters (ties to the ship problem)
 - [ ] (learn) One-shot animations: `animation_finished`, `animation_looped`, then freeing the node (ties to asteroid and explosion)
@@ -265,4 +286,5 @@ Suggested order: quick fixes and naming, then explosion bugs, then the animation
 - Health bar and score HUD
 
 ## Art style
-- Sprites in `art/`; style guide not defined yet
+- Sprites in `art/`
+- Proposed: top-down cartoon vector, flat fills, dark outline `#1c1824`, light from top left (style sheet in `animation_toolbox_plan.md`)
