@@ -29,7 +29,8 @@ func _process(delta: float) -> void:
 		$MainWeapon.shoot()
 		
 	if Input.is_action_just_pressed("skill_shot_1"):
-		if($LeftRocketLauncher.onCooldown()):
+		# TODO:: maybe not the best implementation of firing alternating rockets.
+		if($LeftRocketLauncher.is_on_cooldown()):
 			$RightRocketLauncher.shoot()
 		else:
 			$LeftRocketLauncher.shoot()
