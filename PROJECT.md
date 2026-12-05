@@ -90,15 +90,15 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 - [x] `player.gd` always fired the blaster
   - me: removed commented line
   - claude: it now uses the `Weapon` nodes
-- [ ] (bug) Rocket's `blast_radius` (10) and `ammo` are never used
+- [x] (bug) Rocket's `blast_radius` (10) and `ammo` are never used
   - claude: the explosion always has its own defaults (radius 400, damage 50, knockback 20). Pass the values from the rocket, or remove the unused ones
 - [ ] (bug) Explosion pushes everything to the right
   - claude: it uses its own `global_transform.x`. In a test with asteroids on all four sides, every one got velocity (20, 0). Push away from the blast's center instead
-- [ ] (bug) Rocket still draws the red projectile dot on top of its sprite
+- [x] (bug) Rocket still draws the red projectile dot on top of its sprite
   - claude: `rocket_default.gd` overrides `_draw()` with `pass`, but the base class connects the `draw` signal to `_on_draw`. A test confirmed the signal still fires
 - [ ] (bug) Explosion is effectively invisible
   - claude: it draws one circle and is freed right after the first overlap check, about 1-2 physics frames. Fixed by the explosion animation topic below
-- [ ] (bug) `piercing_shot` is never removed by a hit if `pierce_count` starts at 0 or below
+- [x] (bug) `piercing_shot` is never removed by a hit if `pierce_count` starts at 0 or below
   - claude: `after_hit()` checks `== 0` after subtracting 1; use `<= 0`
 
 ## Cleanup
@@ -116,8 +116,9 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 - [ ] `score` is declared but never used (`main.gd`)
 - [x] `"moveing"` typo in `player.gd`
 - [ ] `EnemyTimer` wait time (0.5 in the scene) is overridden by `ENEMY_SPAWN_TIME` (2.0)
+  - me: not sure how to fix that. reset the wait time to default 1.0.
 - [x] `print($CooldownTimer.time_left)` in `weapon.gd` is left from debugging
-- [ ] Leftover template comments (`# Replace with function body.`) in `projectile.gd`, `explosion_aoe.gd`
+- [x] Leftover template comments (`# Replace with function body.`) in `projectile.gd`, `explosion_aoe.gd`
 
 ## Naming conventions
 Godot's [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html) is the reference. I couldn't load the page body when writing this, so the table below is from my knowledge of it; check it against the guide.

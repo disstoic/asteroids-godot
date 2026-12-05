@@ -5,7 +5,6 @@ extends Node
 
 var ENEMY_SPAWN_TIME = 2.0
 
-var score
 var player
 
 func _ready():

@@ -1,10 +1,9 @@
 extends Projectile
 
 @export var blast_radius := 10.0
-@export var ammo := 100
 @export var explosion_aoe: PackedScene
 
-func _draw() -> void:
+func _on_draw() -> void:
 	pass
 
 func hit_body(body:Node2D) -> void:
@@ -13,6 +12,7 @@ func hit_body(body:Node2D) -> void:
 func explode() -> void:
 	var blast: Explosion_aoe  = explosion_aoe.instantiate()
 	blast.global_position = global_position
+	blast.radius = radius
 	get_parent().add_child.call_deferred(blast)
 	
 	
