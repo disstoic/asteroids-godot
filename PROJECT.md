@@ -90,32 +90,35 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 - [x] `player.gd` always fired the blaster
   - me: removed commented line
   - claude: it now uses the `Weapon` nodes
-- [ ] (bug) Rocket's `blast_radius` (10) and `ammo` are never used
+- [x] (bug) Rocket's `blast_radius` (10) and `ammo` are never used
   - claude: the explosion always has its own defaults (radius 400, damage 50, knockback 20). Pass the values from the rocket, or remove the unused ones
-- [ ] (bug) Explosion pushes everything to the right
+- [x] (bug) Explosion pushes everything to the right
   - claude: it uses its own `global_transform.x`. In a test with asteroids on all four sides, every one got velocity (20, 0). Push away from the blast's center instead
-- [ ] (bug) Rocket still draws the red projectile dot on top of its sprite
+- [x] (bug) Rocket still draws the red projectile dot on top of its sprite
   - claude: `rocket_default.gd` overrides `_draw()` with `pass`, but the base class connects the `draw` signal to `_on_draw`. A test confirmed the signal still fires
 - [ ] (bug) Explosion is effectively invisible
   - claude: it draws one circle and is freed right after the first overlap check, about 1-2 physics frames. Fixed by the explosion animation topic below
-- [ ] (bug) `piercing_shot` is never removed by a hit if `pierce_count` starts at 0 or below
+- [x] (bug) `piercing_shot` is never removed by a hit if `pierce_count` starts at 0 or below
   - claude: `after_hit()` checks `== 0` after subtracting 1; use `<= 0`
 
 ## Cleanup
-- [~] `.DS_Store` files
+- [x] `.DS_Store` files
   - me: added to `.gitignore`
   - claude: 4 are still tracked (`art/`, `art/enemies/`, `art/enemies/asteroids/`, `art/player/`). Run `git rm --cached` on each
-- [~] Duplicate asteroid art in `art/enemies/`
+  - me: ran git rm --cached on the files mentioned.
+- [x] Duplicate asteroid art in `art/enemies/`
   - me: removed *.import
   - claude: the pushed repo still has the 3 PNGs and their `.import` files. They are byte-identical to the ones in `asteroid_generic/` and nothing references them (checked by path and by UID). Delete them in the FileSystem dock
+  - me: Removed the arteoid art outside `asteroid_generic/`
 - [x] `knockback` as integer
   - me: fixed
   - claude: `knockback := 100.0`
 - [ ] `score` is declared but never used (`main.gd`)
-- [ ] `"moveing"` typo in `player.gd`
+- [x] `"moveing"` typo in `player.gd`
 - [ ] `EnemyTimer` wait time (0.5 in the scene) is overridden by `ENEMY_SPAWN_TIME` (2.0)
-- [ ] `print($CooldownTimer.time_left)` in `weapon.gd` is left from debugging
-- [ ] Leftover template comments (`# Replace with function body.`) in `projectile.gd`, `explosion_aoe.gd`
+  - me: not sure how to fix that. reset the wait time to default 1.0.
+- [x] `print($CooldownTimer.time_left)` in `weapon.gd` is left from debugging
+- [x] Leftover template comments (`# Replace with function body.`) in `projectile.gd`, `explosion_aoe.gd`
 
 ## Naming conventions
 Godot's [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html) is the reference. I couldn't load the page body when writing this, so the table below is from my knowledge of it; check it against the guide.
@@ -132,8 +135,8 @@ Godot's [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/
 | Code order | `class_name`, `extends`, signals, enums, constants, `@export`, variables, `@onready`, built-in functions (`_ready`...), public functions, private functions | |
 
 Issues in the project:
-- [ ] (naming) `class_name Explosion_aoe` should be `PascalCase`, e.g. `ExplosionAoe` or just `Explosion`
-- [ ] (naming) `onCooldown()` should be `is_on_cooldown()` (functions are `snake_case`, booleans read as questions)
+- [x] (naming) `class_name Explosion_aoe` should be `PascalCase`, e.g. `ExplosionAoe` or just `Explosion`
+- [x] (naming) `onCooldown()` should be `is_on_cooldown()` (functions are `snake_case`, booleans read as questions)
 - [ ] (naming) `PLAYER` (an `@export` variable in `main.gd`) should be `player_scene`; `ENEMY_SPAWN_TIME` is a variable, so make it a `const` or an `@export var enemy_spawn_time`
 - [ ] (naming) Root nodes are lowercase in scenes (`player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `rocket_default`...) while others are `PascalCase` (`MainWeapon`, `EnemyTimer`). Use `PascalCase` for all node names; files stay `snake_case`
 - [ ] (naming) `projectile.gd` and `projectile_base.tscn` don't match. Rename the scene to `projectile.tscn` (in the editor)
@@ -147,7 +150,7 @@ Issues in the project:
 - [ ] (style) Unused parameter `body` in `rocket_default.gd`'s `hit_body()`. Name it `_body`
 
 ## Project structure review
-- [ ] (structure) `weapons/` lives inside `player/`, but projectiles and explosions aren't player-only (a mine, or an exploding asteroid, would reuse them). Move it to the top level
+- [x] (structure) `weapons/` lives inside `player/`, but projectiles and explosions aren't player-only (a mine, or an exploding asteroid, would reuse them). Move it to the top level
 - [ ] (structure) `aoe/` is an abbreviation that doesn't match the class. Use `explosions/`
 - [ ] (structure) `player.gd` calls weapons by node name (`$MainWeapon`, `$LeftRocketLauncher`), so adding a weapon means editing `player.gd`. This is what keeps the "new weapon without changing other code" goal open
 - [ ] (structure) `art/` is organized differently from the code folders (`art/player/weapons/projectiles/` today). Make it mirror the code folders after the move
@@ -189,7 +192,7 @@ Suggested order: quick fixes and naming, then explosion bugs, then the animation
 - [x] Blaster extends `Projectile`
 - [x] Piercing variant that overrides only what happens after a hit
 - [x] Base projectile scene with shared collision layer, masks and variables
-- [ ] Fix the leftovers: rocket's red dot, `pierce_count <= 0` (see Known problems)
+- [x] Fix the leftovers: rocket's red dot, `pierce_count <= 0` (see Known problems)
 - Done when: all `Area2D` shots work, with no copied movement or damage code
   - claude: `blaster.gd` is just `extends Projectile`, `piercing_shot` overrides only `after_hit()`, and the rocket only `hit_body()`
 
@@ -230,13 +233,13 @@ Suggested order: quick fixes and naming, then explosion bugs, then the animation
 - Done when: no jump between frames, thrust starts and stops smoothly, and the hitbox and weapon positions are unaffected
 
 ### 6. Rocket explosion
-- [ ] (bug) Pass `blast_radius` (and damage, knockback) from the rocket to the explosion; decide what to do with `ammo`
+- [x] (bug) Pass `blast_radius` (and damage, knockback) from the rocket to the explosion; decide what to do with `ammo`
   - claude: see the earlier chat about blast initialization (typed variable with defaults, then a settings resource when there are more variants)
-- [ ] (bug) Push away from the explosion's center
-- [ ] (bug) Remove the red dot from the rocket
+- [x] (bug) Push away from the explosion's center
+- [x] (bug) Remove the red dot from the rocket
 - [ ] (art) Explosion animation that scales to the blast radius
 - [ ] Explosion damages once, at the start; the node is freed when the animation finishes (`animation_finished`), not right after the overlap check
-- [ ] (naming) Rename `Explosion_aoe` and its folder
+- [x] (naming) Rename `Explosion_aoe` and its folder
 - Done when: the rocket's radius setting changes both damage area and visuals, asteroids are pushed outward, and the effect is visible for its whole animation
 
 ### 7. Animation toolbox (learning topic)

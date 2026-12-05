@@ -1,9 +1,9 @@
-class_name Explosion_aoe
+class_name RocketExplosion
 extends Area2D
 
-@export var radius :=  400.0
-@export var damage :=  50.0
-@export var knockback := 20.0
+@export var radius: float =  400.0
+@export var damage: float =  50.0
+@export var knockback:float = 400.0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -15,7 +15,8 @@ func _ready() -> void:
 	
 	for body in get_overlapping_bodies():
 		if body.has_method("take_damage"):
-			var impulse = knockback * global_transform.x
+			var direction :=  global_position.direction_to(body.global_position)
+			var impulse = knockback * direction
 			body.take_damage(damage, impulse)
 	after_blast()
 	
@@ -24,4 +25,4 @@ func after_blast():
 
 
 func _on_draw() -> void:
-	draw_circle(Vector2.ZERO, radius, Color.WEB_MAROON) # Replace with function body.
+	draw_circle(Vector2.ZERO, radius, Color.WEB_MAROON)
