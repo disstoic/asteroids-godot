@@ -4,11 +4,11 @@
 [ext_resource type="Script" uid="uid://bmdawokyeu763" path="res://player/player.gd" id="1_yw30f"]
 [ext_resource type="Texture2D" uid="uid://cj6inuspdpxfb" path="res://art/player/player_thrust_1.png" id="2_yw30f"]
 [ext_resource type="Texture2D" uid="uid://t0e6ti3is3br" path="res://art/player/player_thrust_4.png" id="3_qjkh3"]
-[ext_resource type="PackedScene" uid="uid://il38jkfl00cu" path="res://player/weapons/projectiles/blaster.tscn" id="3_rgyib"]
+[ext_resource type="PackedScene" uid="uid://il38jkfl00cu" path="res://weapons/projectiles/blaster.tscn" id="3_rgyib"]
 [ext_resource type="Texture2D" uid="uid://coqagum6cj0pt" path="res://art/player/player_thrust_2.png" id="5_g6k8r"]
 [ext_resource type="Texture2D" uid="uid://cwxdabwhd1s07" path="res://art/player/player_thrust_3.png" id="6_boad6"]
-[ext_resource type="PackedScene" uid="uid://c07l4g1si1kf6" path="res://player/weapons/projectiles/rocket_base.tscn" id="9_8t03j"]
-[ext_resource type="PackedScene" uid="uid://cc67mia4sisrn" path="res://player/weapons/weapon.tscn" id="9_hg6s5"]
+[ext_resource type="PackedScene" uid="uid://c07l4g1si1kf6" path="res://weapons/projectiles/rocket_base.tscn" id="9_8t03j"]
+[ext_resource type="PackedScene" uid="uid://cc67mia4sisrn" path="res://weapons/weapon.tscn" id="9_hg6s5"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g6k8r"]
 radius = 96.0

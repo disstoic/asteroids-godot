@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://il38jkfl00cu"]
+
+[ext_resource type="PackedScene" uid="uid://bnqmbio4g4w6e" path="res://weapons/projectiles/projectile_base.tscn" id="1_j8cuv"]
+[ext_resource type="Script" uid="uid://cumpqfpa5gijd" path="res://weapons/projectiles/blaster.gd" id="1_kaga5"]
+
+[node name="blaster" unique_id=941755238 instance=ExtResource("1_j8cuv")]
+script = ExtResource("1_kaga5")

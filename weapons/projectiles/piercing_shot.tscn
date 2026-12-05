@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://gyiaaf4h4s8p"]
+
+[ext_resource type="PackedScene" uid="uid://bnqmbio4g4w6e" path="res://weapons/projectiles/projectile_base.tscn" id="1_fomlb"]
+[ext_resource type="Script" uid="uid://c8twa0m0wlu3" path="res://weapons/projectiles/piercing_shot.gd" id="2_qam1o"]
+
+[node name="piercing_shot" unique_id=941755238 instance=ExtResource("1_fomlb")]
+script = ExtResource("2_qam1o")
+speed = 1200.0
+color = Color(0.39666343, 0.79908454, 0.94089323, 1)
+knockback = 200.0
