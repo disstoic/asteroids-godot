@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://dgvc4xip6pc0o"]
+
+[ext_resource type="Script" uid="uid://cddk6d3opiexe" path="res://sandbox/asteroid_with_sprite.gd" id="1_pdtew"]
+[ext_resource type="Texture2D" uid="uid://6p3ncs5lmv3i" path="res://art/toolbox_art/asteroid_cracked.svg" id="1_wa01p"]
+[ext_resource type="Texture2D" uid="uid://bft2ioehr74dr" path="res://art/toolbox_art/asteroid_destroyed_00.svg" id="2_pdtew"]
+[ext_resource type="Texture2D" uid="uid://c3u80pg1j45ti" path="res://art/toolbox_art/asteroid_destroyed_01.svg" id="3_3ufjl"]
+[ext_resource type="Texture2D" uid="uid://kkg8hma75fre" path="res://art/toolbox_art/asteroid_destroyed_02.svg" id="4_vlr0j"]
+[ext_resource type="Texture2D" uid="uid://cibyh5o4pxpr" path="res://art/toolbox_art/asteroid_destroyed_03.svg" id="5_c4ynf"]
+[ext_resource type="Texture2D" uid="uid://c82qmsipg4oug" path="res://art/toolbox_art/asteroid_destroyed_04.svg" id="6_xqsi6"]
+[ext_resource type="Texture2D" uid="uid://bubxslfdtuihi" path="res://art/toolbox_art/asteroid_destroyed_05.svg" id="7_boajv"]
+[ext_resource type="Texture2D" uid="uid://8glqv5a4d4n6" path="res://art/toolbox_art/asteroid_destroyed_06.svg" id="8_x25ud"]
+[ext_resource type="Texture2D" uid="uid://b64j1qy0kpqhf" path="res://art/toolbox_art/asteroid_destroyed_07.svg" id="9_62cyf"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ervjj"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_wa01p")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_pdtew")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_3ufjl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_vlr0j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_c4ynf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_xqsi6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_boajv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_x25ud")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_62cyf")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="AsteroidWithSprite" type="Node2D" unique_id=755963777]
+script = ExtResource("1_pdtew")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=616246413]
+position = Vector2(728, 352)
+sprite_frames = SubResource("SpriteFrames_ervjj")
+speed_scale = 1.5
