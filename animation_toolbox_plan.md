@@ -46,8 +46,11 @@ Keep it in a variable. Before making a new one, `if tween: tween.kill()`, and re
 
 **Questions**
 - With `centered` on, what point of each texture lands on the node's position?
+  - the center
 - Why does a 395x675 frame next to a 434x724 one move the ship?
+  - because the size between frames does not match event if the ship has the same size the background is not the same.
 - Your repo already has `asteroid_idle.png`, `asteroid_moving.png` and `asteroid_destroyed.png` sheets that no scene uses. Keep sheets or `frames/`? Why not both?
+  - Depends on the usage I assume. Sheets seem much faster to set up while framed offer more flexybility
 
 <details><summary>Hint: sheet grid</summary>
 
@@ -65,8 +68,11 @@ In the sandbox, play `asteroid_destroyed_00..07` once, then free the node.
 
 **Questions**
 - Connect both `animation_finished` and `animation_looped`. Which fires with Loop on? With Loop off?
+  - `animation_looped` fires with loop on, `animation_finished` fires with loop off.
 - What happens if you free the node right after calling `play()`? (Your rocket explosion does something close to this.)
+  - The animation dissapears, not sure if it even has time to start.
 - `AnimationPlayer` also has `animation_finished`. What is different about its arguments?
+  - `AnimaitnoPlayer` has the animation name argument. assuming which animation has finished, is case multiple animations play at the same time using one player.
 
 <details><summary>Hint</summary>
 

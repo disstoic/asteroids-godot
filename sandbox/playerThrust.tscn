@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dx4ir35y6exle"]
+
+[ext_resource type="Texture2D" uid="uid://lhx2dl36yw85" path="res://art/toolbox_art/ship_idle_00.svg" id="1_61g18"]
+[ext_resource type="Texture2D" uid="uid://wrwtb575qhrq" path="res://art/toolbox_art/ship_thrust_00.svg" id="2_hi8jb"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_x3eih"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_61g18")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_hi8jb")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="PlayerThrust" type="Node2D" unique_id=1353468367]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1148930796]
+sprite_frames = SubResource("SpriteFrames_x3eih")
+frame_progress = 0.7330625
+centered = false
