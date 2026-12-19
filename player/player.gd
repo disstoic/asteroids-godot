@@ -6,11 +6,17 @@ signal hit
 
 var screen_size # Size of the game window.
 var move_distance = 1
-var state = "idle"
+enum state {
+	IDLE,
+	RAMPING,
+	FULL
+}
+var player_state
 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	set_state(state.IDLE)
 	screen_size = get_viewport_rect().size
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -37,12 +43,9 @@ func _process(delta: float) -> void:
 
 	if velocity.length() > 0:
 		velocity = velocity.normalized() * speed
-		if state == "idle":
-			$AnimatedSprite2D.play()
-		state = "moving"
-	else:
-		$AnimatedSprite2D.stop()
-		state = "idle"
+		set_state(state.RAMPING)
+	else: 
+		set_state(state.IDLE)
 		
 	position += velocity * delta
 	position = position.clamp(Vector2.ZERO, screen_size) #stops from leaving the screen
@@ -52,6 +55,29 @@ func start(pos):
 	show()
 	$CollisionShape2D.set_deferred("disabled",false)
 
+func _on_animated_sprite_2d_animation_finished() -> void:
+	match player_state:
+		state.RAMPING: 
+			set_state(state.FULL)
+		state.IDLE:
+			$AnimatedSprite2D.play("idle")	
+
+func set_state(new_state: state) -> void:
+	if not player_state:
+		$AnimatedSprite2D.play("idle")
+	if new_state == player_state: 
+		return
+		
+	if new_state == state.IDLE:
+		$AnimatedSprite2D.play_backwards("ramp_up")
+		# TODO:: goes from full speed to idle too fast.
+	if new_state == state.RAMPING:
+		$AnimatedSprite2D.play("ramp_up")
+	if new_state == state.FULL:
+		$AnimatedSprite2D.play("full")
+
+	player_state = new_state
+	
 
 func _on_body_entered(_body: Node2D) -> void:
 	hide() # Player disappears after being hit.
