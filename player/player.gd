@@ -11,12 +11,12 @@ enum state {
 	RAMPING,
 	FULL
 }
-var player_state
+var player_state: state = state.IDLE
 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	set_state(state.IDLE)
+	$AnimatedSprite2D.play("idle")
 	screen_size = get_viewport_rect().size
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -43,9 +43,11 @@ func _process(delta: float) -> void:
 
 	if velocity.length() > 0:
 		velocity = velocity.normalized() * speed
-		set_state(state.RAMPING)
-	else: 
-		set_state(state.IDLE)
+		if player_state == state.IDLE:
+			set_state(state.RAMPING)
+	else:
+		if player_state != state.IDLE: 
+			set_state(state.IDLE)
 		
 	position += velocity * delta
 	position = position.clamp(Vector2.ZERO, screen_size) #stops from leaving the screen
@@ -63,14 +65,14 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 			$AnimatedSprite2D.play("idle")	
 
 func set_state(new_state: state) -> void:
-	if not player_state:
-		$AnimatedSprite2D.play("idle")
+	#I don't like the way the thrust animation is implemented. 
+	#Idle is the only annimation that is playes explicitly outside of set_state method
+	#while full state is triggered after ramp_up animation finishes.
 	if new_state == player_state: 
 		return
 		
 	if new_state == state.IDLE:
 		$AnimatedSprite2D.play_backwards("ramp_up")
-		# TODO:: goes from full speed to idle too fast.
 	if new_state == state.RAMPING:
 		$AnimatedSprite2D.play("ramp_up")
 	if new_state == state.FULL:
