@@ -86,8 +86,14 @@ Sandbox ship with `idle` (1 frame), `ramp_up` (`thrust_00..02`, no loop), `full`
 
 **Questions**
 - What does `play("full")` do when `full` is already playing? And `play("ramp_up")` every frame after it has finished?
+  - Nothingm the animation continues from when it was left. `ramp_up` restarts if played after it finished.
+  - claude: correct (checked in Godot 4.6)
 - Who should start `full`: `_process`, or the end of `ramp_up`?
+  - End of ramp_up
+  - claude: correct. While `full` loops, `animation_finished` never fires; `animation_looped` does
 - What if the key is released halfway through `ramp_up`?
+  - ramp_up should play in reverse from where it left of.
+  - claude: correct. Pressing again halfway through the reverse continues forward from the same frame
 
 <details><summary>Hint: shape of the code</summary>
 
@@ -99,6 +105,8 @@ Look up `play_backwards()`.
 </details>
 
 **Done when:** tapping and holding the key both look right, with no restarts or stuck frames.
+
+**Review (claude, 2026-12-20): done.** Tested the real `player.gd` and `player.tscn` with simulated key presses: hold, release, tap and pressing again during the ramp-down all behave correctly (`ramp_up` 0.25 s, then `full`; ramp-down 0.25 s, then `idle`). Fixes it needed: connect `animation_finished` in the scene, initialize `player_state` instead of `if not player_state` (`IDLE` is 0), and only call `set_state(RAMPING)` from `IDLE`. Not checked visually.
 
 ## Step 5. Tween exercise: flash on hit (30 min)
 In the real asteroid: flash when it survives a hit.
@@ -116,6 +124,8 @@ Call a `flash()` function from the surviving branch of `take_damage`. Go to a ti
 Note: your rockets currently do 0 damage (see PROJECT.md), so they make a handy test for the flash until you fix that.
 
 **Done when:** every surviving hit flashes and the colour always returns to normal.
+
+**Review (claude, 2026-12-20): done.** `flash_on_damage()` tweens the `AnimatedSprite2D` (the answer to the first question), stores the tween, kills the old one and uses `create_tween()` on the node. Tested: single hit, two hits 0.05 s apart, ten quick hits and a killing hit during a flash all end on `Color.WHITE`, with no errors. A tween on a freed node stops within two frames. Polish: try 0.05 s up and 0.2 s down so each hit reads as its own flash. The other two questions are still open in this file.
 
 ## Step 6. Apply it (2 h, leads into milestones 4-6)
 Pick the asteroid destroy animation first.
@@ -155,8 +165,8 @@ Pick the asteroid destroy animation first.
 
 ## Progress summary (paste into later chats)
 - Done: movement, blaster, alternating rockets, weapon cooldown, projectile inheritance, asteroid health and knockback
-- Learning: animation toolbox (milestone 7), step __ of 6
-- Next: asteroid destroy animation, ship animation, rocket explosion
+- Animation toolbox (milestone 7): steps 1-5 done (three tools compared, sheets vs frames, one-shot animations, ship thrust states in the real player, `Tween` hit flash on asteroids); step 6 (apply to the game) next
+- Next: asteroid destroy animation, rocket explosion, then the open bugs in `PROJECT.md` (rocket damage 0, unlimited ammo)
 
 ## Art style sheet (for the new assets)
 Top-down 2D, cartoon vector, flat fills with one shade tone, dark outline `#1c1824`, light from the top left. Hull `#f8f9fc` / `#d5dae4`, accent `#ee3b3b`, glass and flame blues, rock browns `#8d7766` / `#ab927c`, fire `#e0431f` → `#ff8a24` → `#ffd23f`.
@@ -170,5 +180,7 @@ Top-down 2D, cartoon vector, flat fills with one shade tone, dark outline `#1c18
 | `asteroid_destroyed_00..07`, `_sheet` (4x2) | 192x192 | 8 | 14, no loop |
 | `explosion_00..07`, `_sheet` (4x2) | 256x256 | 8 | 16, no loop |
 | `shockwave_ring`, `spark` | 256x256, 64x64 | 1 each | animate with a Tween |
+
+Right-facing versions (`ship_right.zip`): the ship files are 720x440, `flame` is 176x96 with its pivot at the right edge, and `ship_thrust_sheet` is 2160x880 (3 columns, 2 rows). The ship thrust is already in the real player (step 4 review).
 
 Pivot is the frame center except for `flame`. The ship uses about the same footprint as your current art, so try it at scale 0.5 and check the muzzle positions. Use linear filtering (the default).
