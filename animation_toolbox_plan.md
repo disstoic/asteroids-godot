@@ -165,8 +165,8 @@ Pick the asteroid destroy animation first.
 
 ## Progress summary (paste into later chats)
 - Done: movement, blaster, alternating rockets, weapon cooldown, projectile inheritance, asteroid health and knockback
-- Animation toolbox (milestone 7): steps 1-5 done (three tools compared, sheets vs frames, one-shot animations, ship thrust states in the real player, `Tween` hit flash on asteroids); step 6 (apply to the game) next
-- Next: asteroid destroy animation, rocket explosion, then the open bugs in `PROJECT.md` (rocket damage 0, unlimited ammo)
+- Animation toolbox (milestone 7): steps 1-5 done (three tools compared, sheets vs frames, one-shot animations, ship thrust states in the real player, `Tween` hit flash on asteroids); step 6 (apply to the game) in progress: asteroid destroy animation and ship thrust are in the real game
+- Next: rocket explosion animation (scaled to the blast radius, freed when it finishes), then the open bugs in `PROJECT.md` (rocket damage 0, unlimited ammo)
 
 ## Art style sheet (for the new assets)
 Top-down 2D, cartoon vector, flat fills with one shade tone, dark outline `#1c1824`, light from the top left. Hull `#f8f9fc` / `#d5dae4`, accent `#ee3b3b`, glass and flame blues, rock browns `#8d7766` / `#ab927c`, fire `#e0431f` → `#ff8a24` → `#ffd23f`.

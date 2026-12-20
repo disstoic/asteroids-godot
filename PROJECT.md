@@ -2,7 +2,7 @@
 - Engine: Godot 4.6 (Forward Plus), 2D top-down, GDScript
 - My experience: advanced in web development (TypeScript, PHP, SQL); beginner in game development
 - Repo: https://github.com/disstoic/asteroids-godot
-- Last reviewed: 2026-12-05, commit `915282f`
+- Last reviewed: 2026-12-20. Milestones 4 and 5 and animation topic steps 4-5 checked from the uploaded `player.gd`, `player.tscn`, `asteroid.gd` and `asteroid.tscn` (not yet on GitHub; the `animations` branch at `85791b8` has the sandbox work only)
 
 ## Legend
 How we talk to each other in this file. Edit it freely; at each review Claude reads your marks and comments, checks the code, and updates the file.
@@ -64,7 +64,9 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 - `Projectile` base class with `hit_body()` and `after_hit()` hooks; blaster uses it as is, piercing shot overrides `after_hit()`, rocket overrides `hit_body()`
 - Asteroid health (`max_health = 2`): knocked back if it survives, destroyed otherwise
 - Rocket spawns an explosion that pushes asteroids away from its center (damage is currently 0, see Known problems)
-- Timed asteroid spawning with a random animation
+- Timed asteroid spawning (asteroids play `move`)
+- Ship thrust animation driven by a state enum: `idle`, `ramp_up`, `full`, ramp down on release
+- Asteroid hit flash (`Tween`) and a one-shot destroy animation; a dying asteroid can't be hit again or hurt the player
 - Getting hit restarts the round
 
 ## Design decisions
@@ -123,7 +125,7 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
   - me: removed *.import
   - claude: the pushed repo still has the 3 PNGs and their `.import` files. They are byte-identical to the ones in `asteroid_generic/` and nothing references them (checked by path and by UID). Delete them in the FileSystem dock
   - me: Removed the arteoid art outside `asteroid_generic/`
-  - claude: confirmed. The three sheet PNGs inside `asteroid_generic/` aren't referenced by any scene; keep them for the sheet exercise or delete later
+  - claude: confirmed. `asteroid_destroyed.png` is now used by the asteroid scene (destroy animation); `asteroid_idle.png` and `asteroid_moving.png` aren't referenced by any scene yet
 - [x] `knockback` as integer
   - me: fixed
   - claude: `knockback := 100.0`
@@ -161,7 +163,8 @@ Issues in the project:
 - [~] (naming) Root nodes are lowercase in scenes (`player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `rocket_default`...) while others are `PascalCase` (`MainWeapon`, `EnemyTimer`). Use `PascalCase` for all node names; files stay `snake_case`
   - claude: `RocketBase` is done; `player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `piercing_shot`, `projectile_base` remain
 - [ ] (naming) `projectile.gd` and `projectile_base.tscn` don't match. Rename the scene to `projectile.tscn` (in the editor)
-- [ ] (naming) `state` holds strings (`"idle"`, `"moveing"`). Use an `enum State { IDLE, MOVING }`
+- [x] (naming) `state` holds strings (`"idle"`, `"moveing"`). Use an `enum State { IDLE, MOVING }`
+  - claude: `player.gd` now has `enum state { IDLE, RAMPING, FULL }`. Enum names are `PascalCase`, so `State` would match the guide
 - [ ] (naming) `move_distance` in `player.gd` is a direction step of 1, not a distance. Remove it or rename it
 - [ ] (naming) Order in `projectile.gd` is `extends` then `class_name`, with a trailing space; `weapon.gd` has them the other way round. Use `class_name`, then `extends`
 - [ ] (naming) Art files mix schemes: `player_thrust_1` (starts at 1), `idle_00` (starts at 0, two digits), `projectile_rocket_dart_64.svg` (type, name, variant, size). Pick one pattern such as `<thing>_<state>_<frame>`
@@ -207,6 +210,8 @@ Do every move in Godot's **FileSystem** dock so scenes and `.import` files follo
 - [x] `Projectile` base class, blaster extends it, piercing variant, base projectile scene
 - [x] Weapon scene with cooldown; rocket launchers as a second weapon
 - [x] Milestone 1, projectile inheritance: all `Area2D` shots share movement and damage code
+- [x] Milestone 4, asteroid destroy animation: a non-looping `destroy` animation built from the `asteroid_destroyed.png` sheet (12 frames, 14 FPS, about 0.86 s); `_ready()` no longer picks animations at random (it always plays `move`), so `destroy` can't start by accident; on a lethal hit `is_dying` is set, the shape is disabled with `set_deferred`, the body is frozen with `set_deferred("freeze", true)`, and the asteroid is freed from `animation_finished`
+  - claude: tested on the real scene with blaster shots: three shots in the same frame start the animation once, a shot during the animation passes through, the player touching a dying asteroid does not trigger `hit` (it does for a living one), and all 12 frames play before the node is freed. Small leftovers: a hit flash still running at the moment of death carries its tint into the first frames (kill the tween and reset `modulate` in `kill_asteroid()` if you don't like it), and the scene's default animation is still `destroy` (set it to `move`)
 
 ## Next milestones
 Suggested order: the rocket damage and ammo bugs, quick fixes and naming, then the animation topic, then the three animations, then asteroid types. The animation topic first means you pick the right tool for each animation.
@@ -231,22 +236,19 @@ Suggested order: the rocket damage and ammo bugs, quick fixes and naming, then t
 - Done when: a new variant can be added in the editor without changing spawn logic
   - claude: `max_health` is already exported; speed range and knockback resistance aren't
 
-### 4. Asteroid destroy animation
-- [ ] Add a non-looping `destroyed` animation to `SpriteFrames` (frames already exist in `asteroid_generic/frames/`)
-- [ ] Keep it out of the random choice made in `_ready()` (which picks from all animations)
-- [ ] On death: ignore further hits, disable collision (deferred), stop movement
-- [ ] Remove the asteroid when `animation_finished` fires
-- Done when: it plays once, cannot hit anything while playing, then disappears
-
 ### 5. Fix the ship animation
-- [ ] (art) Frames have different canvas sizes, so the centered sprite shifts between frames
+- [x] (art) Frames have different canvas sizes, so the centered sprite shifts between frames
+  - claude: the new ship frames (`ship_idle_00`, `ship_thrust_00..03`) share one canvas (720x440 for the right-facing set). I measured the nose and wing pixels in all five: they are identical, and only the flame tip changes length. The ship SVGs weren't among the files you sent, so I measured the right-facing set from `ship_right.zip`; the up-facing copies in the repo's `art/toolbox_art/` are also one canvas (440x720)
   - claude: 4 different sizes (idle and thrust_4: 434x724; thrust_1: 395x675; thrust_2: 406x705; thrust_3: 400x706). Measured at the 40 alpha cutoff, the nose moves about 18 px up and down and the body about 17 px sideways between frames (half that on screen, since the sprite is scaled 0.5)
   - claude: fix by re-exporting all frames on one canvas with the ship in the same place, or by setting a per-frame offset (see the animation topic)
-- [ ] (bug) Animation logic: `move` is a non-looping animation that plays about 1.2 s and holds its last frame; `stop()` snaps back to the first frame instantly; `max_speed` is never played
+- [x] (bug) Animation logic: `move` is a non-looping animation that plays about 1.2 s and holds its last frame; `stop()` snaps back to the first frame instantly; `max_speed` is never played
   - claude: in a test, `stop()` reset the sprite to frame 0. Decide what you want: ramp up, loop at full speed, ramp down
-- [ ] (naming) Replace the `state` strings with an enum (see Naming)
+  - claude: now `idle`, `ramp_up` (3 frames, 12 FPS, no loop), `full` (loop). Simulated key presses: hold gives `ramp_up` for 0.25 s then `full`; release plays `ramp_up` backwards for 0.25 s then `idle`; a quick tap and pressing again during the ramp-down both work, with no restarts
+  - claude: your comment in `set_state` is fair: `idle` is started from the signal handler while the other states start in `set_state`. A tested alternative: add a `RAMP_DOWN` state and let the handler only change state (`RAMP_UP` to `FULL`, `RAMP_DOWN` to `IDLE`), so `set_state` is the only place that calls `play()`. It behaves identically. Optional
+- [x] (naming) Replace the `state` strings with an enum (see Naming)
 - [?] The ship doesn't turn when moving sideways or down, and the flame always points down. Keep it fixed (simple) or turn it toward the movement? Turning also affects the muzzles and weapons
 - Done when: no jump between frames, thrust starts and stops smoothly, and the hitbox and weapon positions are unaffected
+  - claude: all met, with the question above still open. Compared with commit `915282f`, the muzzles are within 8 px of where they were on screen (main weapon 3 px, launchers 5 to 8 px) and still fire straight up; the hitbox is 248x196 against 240x192, same orientation. The scene now has the ship facing right in local space with the root rotated -90 degrees, so the weapons have rotation 0. Move this milestone to Completed after you answer the `[?]` item
 
 ### 6. Rocket explosion
 - [~] (bug) Pass `blast_radius` (and damage, knockback) from the rocket to the explosion; decide what to do with `ammo`
@@ -267,9 +269,12 @@ Step-by-step plan with questions and hints: `animation_toolbox_plan.md`. Practic
 - [ ] (learn) Compare the three tools by building one tiny example with each: `AnimatedSprite2D` (frame by frame), `AnimationPlayer` (any property over time, plus calling methods), `Tween` (code, one-shot effects)
 - [ ] (learn) Sprite sheet vs separate frames: importing, pivot and offset, why frame size matters (ties to the ship problem)
 - [ ] (learn) One-shot animations: `animation_finished`, `animation_looped`, then freeing the node (ties to asteroid and explosion)
-- [ ] (learn) Choosing animations from state: start an animation only when it changes (`if animation != name`), not every frame
-- [ ] (learn) Small exercise: flash an asteroid with a `Tween` on `modulate` when it survives a hit
+- [x] (learn) Choosing animations from state: start an animation only when it changes (`if animation != name`), not every frame
+  - claude: tested in Godot 4.6 with simulated key presses (hold, release, tap, press again during the ramp-down). Hold gives `ramp_up` for 0.25 s, then `full`; release plays `ramp_up` backwards for 0.25 s, then `idle`; no restarts. Three fixes were needed in `player.gd`/`player.tscn`: connect `animation_finished`, remove the `if not player_state` check (`IDLE` is 0, so it replayed `idle` every frame), and call `set_state(RAMPING)` only from `IDLE`. I checked the state and frame sequence, not the look on screen
+- [x] (learn) Small exercise: flash an asteroid with a `Tween` on `modulate` when it survives a hit
+  - claude: `flash_on_damage()` in `asteroid.gd` tested on the real scene: one hit, two hits 0.05 s apart, ten hits in a row and a killing hit during a flash all end on `Color.WHITE`, with no errors. The tween is on the node, stored and killed before a new one starts. Polish: 0.5 s up and 0.5 s down is slow (the peak comes half a second after the hit); try about 0.05 s up and 0.2 s down. Kill the tween when the `destroyed` animation starts (milestone 4)
 - Done when: you can pick the right tool for an effect and explain why
+  - claude: steps 1-5 of `animation_toolbox_plan.md` are done. Step 6 (apply to the game): asteroid destroy and ship thrust are in the real game; the rocket explosion is next. Steps 1-3 above are still unmarked, so tick or comment them when you are ready
 
 ### 8. Spawn along the screen edges (learning topic)
 - [ ] (learn) Read the viewport size in code (`get_viewport_rect().size`) instead of a hand-drawn path
