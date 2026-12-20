@@ -1,7 +1,7 @@
 class_name Weapon
 extends Node2D
 
-@export var cooldown: float = 1.0
+@export var cooldown: float = 0.2
 @export var projectile: PackedScene
 @export var ammo: int = 99
 
