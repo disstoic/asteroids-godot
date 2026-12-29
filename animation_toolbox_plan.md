@@ -157,9 +157,13 @@ Pick the asteroid destroy animation first.
 
 ## Final check (answer without looking)
 1. A door that opens, plays a sound at frame 10 and then disables its collision: which tool?
+  a: Animation player
 2. A health bar sliding to a new value: which tool?
+   a: tween
 3. A walking cycle drawn as 8 images: which tool?
+  a: animated sprite or animation player.
 4. Why doesn't `animation_finished` fire for your asteroid's `idle`?
+  a: It's on loop
 
 **Challenge:** make the destroy effect combine two tools, frames for the break-up and a `Tween` that fades it out. Which signal do you free the node on?
 
