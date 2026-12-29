@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://bpcy3sd6gnlyx"]
+
+[ext_resource type="Script" uid="uid://cslflvu28ca3w" path="res://sandbox/asteroid_pulse.gd" id="1_lr03n"]
+[ext_resource type="Texture2D" uid="uid://d0r0pa7uqcaiu" path="res://art/toolbox_art/asteroid_idle.svg" id="2_bvoaj"]
+
+[sub_resource type="Animation" id="Animation_tbkhj"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_ii3od"]
+resource_name = "asteroid_pulse"
+length = 0.6
+loop_mode = 2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(2, 2), Vector2(1.5, 1.5)]
+}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.1),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"print_peak_message"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_kyu0y"]
+_data = {
+&"RESET": SubResource("Animation_tbkhj"),
+&"asteroid_pulse": SubResource("Animation_ii3od")
+}
+
+[node name="AsteroidPulse" type="Node2D" unique_id=1690185155]
+script = ExtResource("1_lr03n")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1145010207]
+position = Vector2(632, 408)
+texture = ExtResource("2_bvoaj")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=470508326]
+libraries/ = SubResource("AnimationLibrary_kyu0y")
+autoplay = &"asteroid_pulse"

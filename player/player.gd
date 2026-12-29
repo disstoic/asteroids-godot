@@ -6,11 +6,17 @@ signal hit
 
 var screen_size # Size of the game window.
 var move_distance = 1
-var state = "idle"
+enum state {
+	IDLE,
+	RAMPING,
+	FULL
+}
+var player_state: state = state.IDLE
 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	$AnimatedSprite2D.play("idle")
 	screen_size = get_viewport_rect().size
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -37,12 +43,11 @@ func _process(delta: float) -> void:
 
 	if velocity.length() > 0:
 		velocity = velocity.normalized() * speed
-		if state == "idle":
-			$AnimatedSprite2D.play()
-		state = "moving"
+		if player_state == state.IDLE:
+			set_state(state.RAMPING)
 	else:
-		$AnimatedSprite2D.stop()
-		state = "idle"
+		if player_state != state.IDLE: 
+			set_state(state.IDLE)
 		
 	position += velocity * delta
 	position = position.clamp(Vector2.ZERO, screen_size) #stops from leaving the screen
@@ -52,6 +57,29 @@ func start(pos):
 	show()
 	$CollisionShape2D.set_deferred("disabled",false)
 
+func _on_animated_sprite_2d_animation_finished() -> void:
+	match player_state:
+		state.RAMPING: 
+			set_state(state.FULL)
+		state.IDLE:
+			$AnimatedSprite2D.play("idle")	
+
+func set_state(new_state: state) -> void:
+	#I don't like the way the thrust animation is implemented. 
+	#Idle is the only annimation that is playes explicitly outside of set_state method
+	#while full state is triggered after ramp_up animation finishes.
+	if new_state == player_state: 
+		return
+		
+	if new_state == state.IDLE:
+		$AnimatedSprite2D.play_backwards("ramp_up")
+	if new_state == state.RAMPING:
+		$AnimatedSprite2D.play("ramp_up")
+	if new_state == state.FULL:
+		$AnimatedSprite2D.play("full")
+
+	player_state = new_state
+	
 
 func _on_body_entered(_body: Node2D) -> void:
 	hide() # Player disappears after being hit.

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dqlpwmek2uv0w" path="res://enemies/asteroid.gd" id="1_1a3se"]
 [ext_resource type="Texture2D" uid="uid://bljesdajin5sv" path="res://art/enemies/asteroids/asteroid_generic/frames/idle_00.png" id="2_nvamf"]
+[ext_resource type="Texture2D" uid="uid://dv2es7nilbwj8" path="res://art/enemies/asteroids/asteroid_generic/asteroid_destroyed.png" id="2_qi7np"]
 [ext_resource type="Texture2D" uid="uid://mypre1l1q1i" path="res://art/enemies/asteroids/asteroid_generic/frames/idle_01.png" id="3_uq7ka"]
 [ext_resource type="Texture2D" uid="uid://dcfilg48fom41" path="res://art/enemies/asteroids/asteroid_generic/frames/idle_02.png" id="4_1a3se"]
 [ext_resource type="Texture2D" uid="uid://33y61sifx1h0" path="res://art/enemies/asteroids/asteroid_generic/frames/idle_03.png" id="5_qi7np"]
@@ -29,8 +30,97 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_1a3se"]
 radius = 70.0
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_2ci3f"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(0, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_akv0n"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(192, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i26j7"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(384, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mepq5"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(576, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y8y3r"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(0, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0dewx"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(192, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qubi8"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(384, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mr4hq"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(576, 192, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_impd2"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(0, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gq2vf"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(192, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4qc5y"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(384, 384, 192, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hhall"]
+atlas = ExtResource("2_qi7np")
+region = Rect2(576, 384, 192, 192)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_jhdbn"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2ci3f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_akv0n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i26j7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mepq5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y8y3r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0dewx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qubi8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mr4hq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_impd2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gq2vf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4qc5y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hhall")
+}],
+"loop": false,
+"name": &"destroy",
+"speed": 14.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("2_nvamf")
@@ -128,8 +218,9 @@ shape = SubResource("CircleShape2D_1a3se")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1969797895]
 sprite_frames = SubResource("SpriteFrames_jhdbn")
-animation = &"idle"
+animation = &"destroy"
 
 [node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1584413239]
 
+[connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]
 [connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]

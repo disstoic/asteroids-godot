@@ -1,10 +1,15 @@
 [gd_scene format=3 uid="uid://bnqmbio4g4w6e"]
 
+[ext_resource type="Script" uid="uid://dadvytyvnhwam" path="res://weapons/projectiles/projectile.gd" id="1_io5q4"]
+[ext_resource type="PackedScene" uid="uid://cma426gftwu7u" path="res://weapons/projectiles/animations/hit_spark.tscn" id="2_lohba"]
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_g4ukp"]
 
 [node name="projectile_base" type="Area2D" unique_id=941755238]
 collision_layer = 8
 collision_mask = 6
+script = ExtResource("1_io5q4")
+hit_spark_scene = ExtResource("2_lohba")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1904273019]
 shape = SubResource("CircleShape2D_g4ukp")

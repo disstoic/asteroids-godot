@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://c718mmwi114up"]
+
+[ext_resource type="Script" uid="uid://coslnrunusfxw" path="res://sandbox/asteroid_destroy.gd" id="1_isr81"]
+[ext_resource type="Texture2D" uid="uid://bft2ioehr74dr" path="res://art/toolbox_art/asteroid_destroyed_00.svg" id="2_selji"]
+[ext_resource type="Texture2D" uid="uid://c3u80pg1j45ti" path="res://art/toolbox_art/asteroid_destroyed_01.svg" id="3_fc6ri"]
+[ext_resource type="Texture2D" uid="uid://kkg8hma75fre" path="res://art/toolbox_art/asteroid_destroyed_02.svg" id="4_4rhvk"]
+[ext_resource type="Texture2D" uid="uid://cibyh5o4pxpr" path="res://art/toolbox_art/asteroid_destroyed_03.svg" id="5_3iu0b"]
+[ext_resource type="Texture2D" uid="uid://c82qmsipg4oug" path="res://art/toolbox_art/asteroid_destroyed_04.svg" id="6_r6r15"]
+[ext_resource type="Texture2D" uid="uid://bubxslfdtuihi" path="res://art/toolbox_art/asteroid_destroyed_05.svg" id="7_svmxo"]
+[ext_resource type="Texture2D" uid="uid://8glqv5a4d4n6" path="res://art/toolbox_art/asteroid_destroyed_06.svg" id="8_8n4wn"]
+[ext_resource type="Texture2D" uid="uid://b64j1qy0kpqhf" path="res://art/toolbox_art/asteroid_destroyed_07.svg" id="9_y570p"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_nprs5"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_selji")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_fc6ri")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_4rhvk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_3iu0b")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_r6r15")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_svmxo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_8n4wn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_y570p")
+}],
+"loop": false,
+"name": &"destroy",
+"speed": 5.0
+}]
+
+[node name="AsteroidDestroy" type="Node2D" unique_id=435538590]
+script = ExtResource("1_isr81")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2038434016]
+sprite_frames = SubResource("SpriteFrames_nprs5")
+animation = &"destroy"
+centered = false
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="AnimatedSprite2D" unique_id=49346520]
+
+[connection signal="animation_finished" from="AnimatedSprite2D/AnimationPlayer" to="." method="_on_animation_player_animation_finished"]

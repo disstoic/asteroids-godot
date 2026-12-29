@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://cma426gftwu7u"]
+
+[ext_resource type="Script" uid="uid://1onfno0d7aev" path="res://weapons/projectiles/animations/hit_spark.gd" id="1_y5oxx"]
+[ext_resource type="Texture2D" uid="uid://4esra0wv2qgw" path="res://art/toolbox_art/spark.svg" id="2_f0mrj"]
+
+[node name="HitSpark" type="Node2D" unique_id=1322930991]
+script = ExtResource("1_y5oxx")
+
+[node name="Spark" type="Sprite2D" parent="." unique_id=571830910]
+texture = ExtResource("2_f0mrj")

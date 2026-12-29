@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://bcoa2421abakv"]
+
+[ext_resource type="Script" uid="uid://b6j4rte1htbuv" path="res://sandbox/asteroid_pulse_tween.gd" id="1_b0gw4"]
+[ext_resource type="Texture2D" uid="uid://d0r0pa7uqcaiu" path="res://art/toolbox_art/asteroid_idle.svg" id="2_qooc1"]
+
+[node name="AsteroidPulseTween" type="Node2D" unique_id=85150914]
+script = ExtResource("1_b0gw4")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1645966311]
+position = Vector2(888, 632)
+texture = ExtResource("2_qooc1")

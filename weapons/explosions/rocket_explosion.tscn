@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://dc6po40502a3x"]
+
+[ext_resource type="Script" uid="uid://0mnlxsccwyfs" path="res://weapons/explosions/rocket_explosion.gd" id="1_cdjjx"]
+[ext_resource type="Texture2D" uid="uid://8lhh7gku2f1o" path="res://art/toolbox_art/explosion_sheet.svg" id="2_j8omv"]
+[ext_resource type="Texture2D" uid="uid://00lmx5523g80" path="res://art/toolbox_art/shockwave_ring.svg" id="3_na6lo"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_cdjjx"]
+resource_local_to_scene = true
+radius = 127.49
+
+[sub_resource type="Animation" id="Animation_j8omv"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_na6lo"]
+resource_name = "explode"
+length = 2.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.26666668, 0.53333336, 0.8, 1.0666667, 1.3666667, 1.6, 1.8333334),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0, 1, 2, 3, 4, 5, 6, 7]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_xhj8i"]
+_data = {
+&"RESET": SubResource("Animation_j8omv"),
+&"explode": SubResource("Animation_na6lo")
+}
+
+[node name="explosion_aoe" type="Area2D" unique_id=464703059]
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("1_cdjjx")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=46448254]
+shape = SubResource("CircleShape2D_cdjjx")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=781181869]
+texture = ExtResource("2_j8omv")
+hframes = 4
+vframes = 2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=922814534]
+libraries/ = SubResource("AnimationLibrary_xhj8i")
+speed_scale = 3.0
+
+[node name="Ring" type="Sprite2D" parent="." unique_id=2065732678]
+texture = ExtResource("3_na6lo")
+
+[connection signal="draw" from="." to="." method="_on_draw"]
+[connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]
