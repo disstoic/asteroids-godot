@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://85fhml3qs3mm"]
+
+[ext_resource type="Script" uid="uid://bt4k5v5od3cnv" path="res://sandbox/player_animation.gd" id="1_oohbk"]
+[ext_resource type="Texture2D" uid="uid://f7kkia84m7ge" path="res://art/toolbox_art/ship_thrust_03.svg" id="1_qianl"]
+[ext_resource type="Texture2D" uid="uid://2kilp0poq4vu" path="res://art/toolbox_art/ship_thrust_02.svg" id="2_oohbk"]
+[ext_resource type="Texture2D" uid="uid://dfqbdlxsy7agv" path="res://art/toolbox_art/ship_idle_00.svg" id="3_orbnw"]
+[ext_resource type="Texture2D" uid="uid://cqmei1uo3cxgu" path="res://art/toolbox_art/ship_thrust_00.svg" id="4_s5cty"]
+[ext_resource type="Texture2D" uid="uid://b6f46qiuvo2up" path="res://art/toolbox_art/ship_thrust_01.svg" id="5_rfh1f"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hp17p"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_qianl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_oohbk")
+}],
+"loop": true,
+"name": &"full",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_orbnw")
+}],
+"loop": false,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_s5cty")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_rfh1f")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_oohbk")
+}],
+"loop": false,
+"name": &"ramp_up",
+"speed": 12.0
+}]
+
+[node name="PlayerAnimation" type="Node2D" unique_id=1519500835]
+script = ExtResource("1_oohbk")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=478702385]
+sprite_frames = SubResource("SpriteFrames_hp17p")
+animation = &"full"
+centered = false
+
+[connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]
