@@ -2,8 +2,7 @@
 - Engine: Godot 4.6 (Forward Plus), 2D top-down, GDScript
 - My experience: advanced in web development (TypeScript, PHP, SQL); beginner in game development
 - Repo: https://github.com/disstoic/asteroids-godot
-- Last reviewed: 2026-12-20. Milestones 4 and 5 and animation topic steps 4-5 checked from the uploaded `player.gd`, `player.tscn`, `asteroid.gd` and `asteroid.tscn` (not yet on GitHub; the `animations` branch at `85791b8` has the sandbox work only)
-
+- Last reviewed: 2026-12-29 at `c7a9365` (`animations` branch). Milestone 7 (animation toolbox) checked and moved to Completed; milestone 6 re-checked against the new explosion scene and script
 ## Legend
 How we talk to each other in this file. Edit it freely; at each review Claude reads your marks and comments, checks the code, and updates the file.
 
@@ -63,7 +62,9 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 - `Weapon`: per-weapon cooldown (all three use the default 1.0 s; `player.tscn` doesn't override it)
 - `Projectile` base class with `hit_body()` and `after_hit()` hooks; blaster uses it as is, piercing shot overrides `after_hit()`, rocket overrides `hit_body()`
 - Asteroid health (`max_health = 2`): knocked back if it survives, destroyed otherwise
-- Rocket spawns an explosion that pushes asteroids away from its center (damage is currently 0, see Known problems)
+- Rocket spawns an animated explosion (8 frames plus a shockwave ring) that damages once and pushes asteroids away from its center; it is freed when the animation ends
+- Hit spark (`Tween` on scale and alpha) on blaster and piercing shots; the rocket skips it
+- Rocket blast damage is 20 now (`blast_damage` default in `rocket_base.gd`)
 - Timed asteroid spawning (asteroids play `move`)
 - Ship thrust animation driven by a state enum: `idle`, `ramp_up`, `full`, ramp down on release
 - Asteroid hit flash (`Tween`) and a one-shot destroy animation; a dying asteroid can't be hit again or hurt the player
@@ -103,13 +104,13 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 - [x] (bug) Rocket still draws the red projectile dot on top of its sprite
   - claude: `rocket_default.gd` overrides `_draw()` with `pass`, but the base class connects the `draw` signal to `_on_draw`. A test confirmed the signal still fires
   - claude: confirmed in code: `_on_draw()` is now overridden with `pass`
-- [ ] (bug) Explosion is effectively invisible
-  - claude: it draws one circle and is freed right after the first overlap check, about 1-2 physics frames. Fixed by the explosion animation topic below
+- [x] (bug) Explosion is effectively invisible
+  - claude: confirmed fixed: in a test the explosion now lives 0.67 s (40 physics frames) and damages once
 - [x] (bug) `piercing_shot` is never removed by a hit if `pierce_count` starts at 0 or below
   - claude: `after_hit()` checks `== 0` after subtracting 1; use `<= 0`
   - claude: confirmed: now `<= 0`
-- [ ] (bug) Rockets deal no damage
-  - claude: `blast_damage` defaults to 0.0 in `rocket_base.gd` and `rocket_base.tscn` doesn't set it, so it replaces the explosion's 50. In a test both asteroids kept health 2. Set it in the Inspector or change the default
+- [x] (bug) Rockets deal no damage
+  - claude: `blast_damage` now defaults to 20.0 in `rocket_base.gd`
 - [ ] (bug) Weapon fires without limit once ammo runs out
   - claude: `if is_on_cooldown() and ammo > 0: return` lets every call through when `ammo <= 0`. With `ammo = 1`, 10 instant calls spawned 10 shots and left -9. Return if on cooldown **or** out of ammo
 - [ ] (bug) Rocket's `knockback` isn't passed to the explosion
@@ -213,8 +214,12 @@ Do every move in Godot's **FileSystem** dock so scenes and `.import` files follo
 - [x] Milestone 4, asteroid destroy animation: a non-looping `destroy` animation built from the `asteroid_destroyed.png` sheet (12 frames, 14 FPS, about 0.86 s); `_ready()` no longer picks animations at random (it always plays `move`), so `destroy` can't start by accident; on a lethal hit `is_dying` is set, the shape is disabled with `set_deferred`, the body is frozen with `set_deferred("freeze", true)`, and the asteroid is freed from `animation_finished`
   - claude: tested on the real scene with blaster shots: three shots in the same frame start the animation once, a shot during the animation passes through, the player touching a dying asteroid does not trigger `hit` (it does for a living one), and all 12 frames play before the node is freed. Small leftovers: a hit flash still running at the moment of death carries its tint into the first frames (kill the tween and reset `modulate` in `kill_asteroid()` if you don't like it), and the scene's default animation is still `destroy` (set it to `move`)
 
+- [x] Milestone 7, animation toolbox (learning topic): compared `AnimatedSprite2D`, `AnimationPlayer` and `Tween` on one effect, sprite sheet vs separate frames, one-shot animations with `animation_finished`, state-driven animation, a `Tween` hit flash, then applied them in the game: ship thrust states, asteroid destroy, rocket explosion with a ring, hit spark
+  - claude: sandbox scenes for steps 1-3 are in `sandbox/`; steps 4-5 were tested earlier; the hit spark and explosion are in the real game (see milestone 6 for the radius leftover). The four final-check answers are right (door with sound and collision: `AnimationPlayer`; health bar slide: `Tween`; 8-image walk cycle: `AnimatedSprite2D` or `AnimationPlayer`; `animation_finished` doesn't fire on a looping animation). The challenge (frames plus a `Tween` fade) was skipped by choice; see the animation ideas below
+  - claude: small leftovers, none blocking: a hit flash still running at death carries its tint into the first destroy frames (kill the tween in `kill_asteroid()`); the asteroid scene's default animation is still `destroy` (set it to `move`); `hit_spark.gd` plays scale and fade one after the other (`tween.tween_property` twice); add `.set_parallel(true)` if you want them together; `weapon.gd` adds shots to `current_scene`, so shots follow the ship when you run `player.tscn` alone (use `get_parent()` or a dedicated effects node)
+
 ## Next milestones
-Suggested order: the rocket damage and ammo bugs, quick fixes and naming, then the animation topic, then the three animations, then asteroid types. The animation topic first means you pick the right tool for each animation.
+Suggested order: finish the rocket radius and the ammo bug, then asteroid types, then the spawn topic, then cleanup. Animation polish can wait (see Planned ideas).
 
 ### 2. Different weapon types
 - [~] Separate weapon (fire rate, pattern) from projectile (movement, hit)
@@ -253,28 +258,17 @@ Suggested order: the rocket damage and ammo bugs, quick fixes and naming, then t
 ### 6. Rocket explosion
 - [~] (bug) Pass `blast_radius` (and damage, knockback) from the rocket to the explosion; decide what to do with `ammo`
   - claude: see the earlier chat about blast initialization (typed variable with defaults, then a settings resource when there are more variants)
-  - claude: radius and damage passed; damage value is 0 and knockback isn't passed
+  - claude: radius and damage are passed and damage is 20; knockback still isn't passed
 - [x] (bug) Push away from the explosion's center
   - claude: confirmed
 - [x] (bug) Remove the red dot from the rocket
-- [ ] (art) Explosion animation that scales to the blast radius
-- [ ] Explosion damages once, at the start; the node is freed when the animation finishes (`animation_finished`), not right after the overlap check
+- [~] (art) Explosion animation that scales to the blast radius
+  - claude: the frames play and the ring scales to `radius` (`radius / RING_RADIUS`), but the explosion sprite is never scaled and the `Area2D` shape is fixed at 127.49. Test with `radius = 400`: asteroids at 100 px were hit, at 200 and 300 px not, while the ring grew to 400 px. Apply `radius / ART_RADIUS` to the `Sprite2D` and set the shape radius to `radius` (the commented-out shape code in `_ready()`, with a `resource_local_to_scene` shape or a new `CircleShape2D`)
+- [x] Explosion damages once, at the start; the node is freed when the animation finishes (`animation_finished`), not right after the overlap check
+  - claude: tested: damage once after one physics frame, freed after 0.67 s (animation length 2.0 at `speed_scale` 3). The explosion must be added during the physics phase (`add_child.call_deferred` from the rocket does this); added from `_process` it needs two waits
 - [~] (naming) Rename `Explosion_aoe` and its folder
   - claude: class and files renamed; the folder is still `aoe/`
 - Done when: the rocket's radius setting changes both damage area and visuals, asteroids are pushed outward, and the effect is visible for its whole animation
-
-### 7. Animation toolbox (learning topic)
-Step-by-step plan with questions and hints: `animation_toolbox_plan.md`. Practice art: `art/toolbox/` (copy from `toolbox_art.zip`).
-
-- [ ] (learn) Compare the three tools by building one tiny example with each: `AnimatedSprite2D` (frame by frame), `AnimationPlayer` (any property over time, plus calling methods), `Tween` (code, one-shot effects)
-- [ ] (learn) Sprite sheet vs separate frames: importing, pivot and offset, why frame size matters (ties to the ship problem)
-- [ ] (learn) One-shot animations: `animation_finished`, `animation_looped`, then freeing the node (ties to asteroid and explosion)
-- [x] (learn) Choosing animations from state: start an animation only when it changes (`if animation != name`), not every frame
-  - claude: tested in Godot 4.6 with simulated key presses (hold, release, tap, press again during the ramp-down). Hold gives `ramp_up` for 0.25 s, then `full`; release plays `ramp_up` backwards for 0.25 s, then `idle`; no restarts. Three fixes were needed in `player.gd`/`player.tscn`: connect `animation_finished`, remove the `if not player_state` check (`IDLE` is 0, so it replayed `idle` every frame), and call `set_state(RAMPING)` only from `IDLE`. I checked the state and frame sequence, not the look on screen
-- [x] (learn) Small exercise: flash an asteroid with a `Tween` on `modulate` when it survives a hit
-  - claude: `flash_on_damage()` in `asteroid.gd` tested on the real scene: one hit, two hits 0.05 s apart, ten hits in a row and a killing hit during a flash all end on `Color.WHITE`, with no errors. The tween is on the node, stored and killed before a new one starts. Polish: 0.5 s up and 0.5 s down is slow (the peak comes half a second after the hit); try about 0.05 s up and 0.2 s down. Kill the tween when the `destroyed` animation starts (milestone 4)
-- Done when: you can pick the right tool for an effect and explain why
-  - claude: steps 1-5 of `animation_toolbox_plan.md` are done. Step 6 (apply to the game): asteroid destroy and ship thrust are in the real game; the rocket explosion is next. Steps 1-3 above are still unmarked, so tick or comment them when you are ready
 
 ### 8. Spawn along the screen edges (learning topic)
 - [ ] (learn) Read the viewport size in code (`get_viewport_rect().size`) instead of a hand-drawn path
@@ -287,9 +281,34 @@ Step-by-step plan with questions and hints: `animation_toolbox_plan.md`. Practic
 - Done when: no item left there, and the project opens with no warnings in the editor
 
 ## Planned ideas (later)
+Animation polish (from the toolbox topic; each is small and independent, and each practices one tool):
+- [ ] (learn) Ship flame as its own sprite (`ship_hull` + `flame` from `ship_right.zip`), tween `scale.y` with thrust; this replaces the thrust frames and makes a `RAMP_DOWN` state unnecessary
+- [ ] (learn) Optional refactor of `player.gd`: add a `RAMP_DOWN` state so the signal handler only changes state and `set_state()` is the only place that calls `play()`
+- [ ] (learn) Screen shake on a rocket explosion: add a `Camera2D`, `Tween` its `offset`, then kill and restart the tween on a second explosion
+- [ ] (learn) Muzzle flash in `Weapon.shoot()` so every weapon gets it (an effect scene exported on the weapon, same pattern as `hit_spark_scene`)
+- [ ] Random rotation and `speed_scale` on asteroids so identical ones look different
+- [ ] Rocket hit spark: call `spawn_spark()` from `RocketBase.hit_body()` or leave it out on purpose
+- [ ] Spark size from damage (`START_SCALE` times a factor) so a rocket and a blaster shot differ
+- [ ] A dedicated `Effects` node for spawned effects (explosions, sparks) instead of `get_parent()`; then restarting the round can clear them
+- [ ] (learn) Challenge from the topic: destroy effect that combines frames and a `Tween` fade; free the node on whichever finishes last
+- [ ] (learn) `GPUParticles2D` for asteroid debris
+- [ ] (learn) `AnimationTree` once a node has many states (blend ship thrust and turning, if you decide the ship should turn)
+- [ ] Audio: play sounds from `AnimationPlayer` call-method or audio tracks (explosion, thrust loop)
+- Tip for any new art: import SVGs at a larger scale (Import dock, `svg/scale`) if they look soft when scaled up
 - More enemy types, skills, inventory
 - Health bar and score HUD
 
 ## Art style
 - Sprites in `art/`
-- Proposed: top-down cartoon vector, flat fills, dark outline `#1c1824`, light from top left (style sheet in `animation_toolbox_plan.md`)
+- Top-down cartoon vector, flat fills with one shade tone, dark outline `#1c1824`, light from the top left; linear filtering
+- Palette: hull `#f8f9fc` / `#d5dae4`, accent `#ee3b3b`, glass and flame blues, rock browns `#8d7766` / `#ab927c`, fire `#e0431f` to `#ff8a24` to `#ffd23f`
+- Practice art lives in `art/toolbox_art/`. Pivot is the frame center except the right-facing `flame` (pivot at its right edge)
+
+| Asset | Frame size | Frames | FPS / loop |
+|---|---|---|---|
+| `ship_*` (right-facing) | 720x440 | idle 1, thrust 4 | 10 |
+| `flame` | 176x96 | 1 | tween |
+| `asteroid_idle`, `asteroid_cracked` | 192x192 | 1 each | - |
+| `asteroid_destroyed_00..07` + sheet (4x2) | 192x192 | 8 | 14, no loop |
+| `explosion_00..07` + sheet (4x2) | 256x256 | 8 | 16, no loop (largest radius 126.5 px) |
+| `shockwave_ring`, `spark` | 256x256, 64x64 | 1 each | `Tween` |
