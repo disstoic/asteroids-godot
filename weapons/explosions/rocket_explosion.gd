@@ -5,15 +5,14 @@ const ART_RADIUS := 126.5   # explosion_sheet, largest frame, outline included
 const RING_RADIUS := 120.5  # shockwave_ring.svg, outer edge
 const RING_TIME := 0.4
 
-@export var radius: float =  400.0
+@export var radius: float =  200.0
 @export var damage: float =  50.0
 @export var knockback:float = 400.0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	#var shape = CircleShape2D.new()
-	#shape.radius = radius
-	#$CollisionShape2D.shape = shape
+	$Sprite2D.scale = Vector2.ONE * (radius / ART_RADIUS)
+	$CollisionShape2D.shape.radius = radius
 	
 	$AnimationPlayer.play("explode")
 	_play_ring()

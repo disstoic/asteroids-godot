@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dc6po40502a3x"]
 
-[ext_resource type="Script" uid="uid://0mnlxsccwyfs" path="res://weapons/aoe/rocket_explosion.gd" id="1_cdjjx"]
+[ext_resource type="Script" uid="uid://0mnlxsccwyfs" path="res://weapons/explosions/rocket_explosion.gd" id="1_cdjjx"]
 [ext_resource type="Texture2D" uid="uid://8lhh7gku2f1o" path="res://art/toolbox_art/explosion_sheet.svg" id="2_j8omv"]
 [ext_resource type="Texture2D" uid="uid://00lmx5523g80" path="res://art/toolbox_art/shockwave_ring.svg" id="3_na6lo"]
 

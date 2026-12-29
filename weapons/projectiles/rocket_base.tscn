@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://bnqmbio4g4w6e" path="res://weapons/projectiles/projectile_base.tscn" id="1_r84nj"]
 [ext_resource type="Script" uid="uid://ccixyk8jwpsuc" path="res://weapons/projectiles/rocket_base.gd" id="2_5u6tb"]
-[ext_resource type="PackedScene" uid="uid://dc6po40502a3x" path="res://weapons/aoe/rocket_explosion.tscn" id="3_5u6tb"]
+[ext_resource type="PackedScene" uid="uid://dc6po40502a3x" path="res://weapons/explosions/rocket_explosion.tscn" id="3_5u6tb"]
 [ext_resource type="Texture2D" uid="uid://bbjxees03t5iy" path="res://art/player/weapons/projectiles/projectile_rocket_dart_64.svg" id="3_ubag7"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4ljkf"]
@@ -23,6 +23,8 @@ animations = [{
 [node name="RocketBase" unique_id=941755238 instance=ExtResource("1_r84nj")]
 script = ExtResource("2_5u6tb")
 rocket_explosion_scene = ExtResource("3_5u6tb")
+blast_damage = 20.0
+blast_radius = 400.0
 
 [node name="CollisionShape2D" parent="." index="0" unique_id=1904273019]
 rotation = 1.5707964
