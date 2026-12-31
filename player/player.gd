@@ -4,6 +4,11 @@ signal hit
 
 @export var speed = 600 # How fast the player will move (pixels/sec).
 
+@export var main_weapon_scene: PackedScene
+
+@onready var primary_weapon: WeaponSlot = $PrimarySlot
+@onready var secondary_weapon: WeaponSlot = $SecondarySlot
+
 var screen_size # Size of the game window.
 var move_distance = 1
 enum state {
@@ -18,6 +23,13 @@ var player_state: state = state.IDLE
 func _ready() -> void:
 	$AnimatedSprite2D.play("idle")
 	screen_size = get_viewport_rect().size
+	
+	
+func start(pos):
+	position = pos
+	show()
+	$CollisionShape2D.set_deferred("disabled",false)
+	
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -32,14 +44,11 @@ func _process(delta: float) -> void:
 		velocity.y -= move_distance	
 	
 	if Input.is_action_just_pressed("shoot"):	
-		$MainWeapon.shoot()
+		primary_weapon.shoot()
 		
 	if Input.is_action_just_pressed("skill_shot_1"):
 		# TODO:: maybe not the best implementation of firing alternating rockets.
-		if($LeftRocketLauncher.is_on_cooldown()):
-			$RightRocketLauncher.shoot()
-		else:
-			$LeftRocketLauncher.shoot()
+		secondary_weapon.shoot()
 
 	if velocity.length() > 0:
 		velocity = velocity.normalized() * speed
@@ -52,10 +61,6 @@ func _process(delta: float) -> void:
 	position += velocity * delta
 	position = position.clamp(Vector2.ZERO, screen_size) #stops from leaving the screen
 	
-func start(pos):
-	position = pos
-	show()
-	$CollisionShape2D.set_deferred("disabled",false)
 
 func _on_animated_sprite_2d_animation_finished() -> void:
 	match player_state:
@@ -63,6 +68,16 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 			set_state(state.FULL)
 		state.IDLE:
 			$AnimatedSprite2D.play("idle")	
+			
+
+func equip_weapon(weapon_slot: int, weapon_scene:PackedScene) ->  void:
+	if weapon_slot == 1:
+		primary_weapon.equip(weapon_scene)
+	else:
+		if weapon_slot == 2:
+			secondary_weapon.equip(weapon_scene)
+	
+
 
 func set_state(new_state: state) -> void:
 	#I don't like the way the thrust animation is implemented. 
