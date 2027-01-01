@@ -10,7 +10,7 @@ func shoot() -> void:
 	var spread_angle = (180.0/number_of_projectiles)
 	
 	for i in number_of_projectiles:
-		ammo -= 1 #todo: check ammo befor loop or decide if you gonna allow usinng only partial shots.
+		ammo -= number_of_projectiles
 		var shot = projectile.instantiate() as Node2D
 		get_tree().current_scene.add_child(shot)
 		shot.global_transform = global_transform
@@ -18,5 +18,10 @@ func shoot() -> void:
 		shot.rotate(deg_to_rad(angle))
 		
 	$CooldownTimer.start(cooldown)
-	
+
+
+func can_shoot() -> bool:
+	if !super.can_shoot(): 
+		return false
+	return ammo >= number_of_projectiles
 	
