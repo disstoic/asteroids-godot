@@ -23,9 +23,9 @@ animations = [{
 [node name="RocketBase" unique_id=941755238 instance=ExtResource("1_r84nj")]
 script = ExtResource("2_5u6tb")
 rocket_explosion_scene = ExtResource("3_5u6tb")
-blast_damage = 0.0
+blast_damage = 20.0
 blast_radius = 400.0
-knockback = 2000.0
+knockback = 600.0
 
 [node name="CollisionShape2D" parent="." index="0" unique_id=1904273019]
 rotation = 1.5707964

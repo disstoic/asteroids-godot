@@ -90,7 +90,7 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
   - claude: the explosion uses its own 400; the rocket's value (100) has no effect
 
 ## Cleanup
-- [~] `EnemyTimer` wait time (0.5 in the scene) is overridden by `ENEMY_SPAWN_TIME` (2.0)
+- [a] `EnemyTimer` wait time (0.5 in the scene) is overridden by `ENEMY_SPAWN_TIME` (2.0)
   - me: not sure how to fix that. reset the wait time to default 1.0.
   - claude: still two sources: the code starts it with 2.0. Either call `$EnemyTimer.start()` with no argument and set Wait Time to 2.0 in the Inspector (delete the variable), or keep an `@export var` and treat the scene value as unused
 
@@ -109,23 +109,23 @@ Godot's [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/
 | Code order | `class_name`, `extends`, signals, enums, constants, `@export`, variables, `@onready`, built-in functions (`_ready`...), public functions, private functions | |
 
 Issues in the project:
-- [ ] (naming) `PLAYER` (an `@export` variable in `main.gd`) should be `player_scene`; `ENEMY_SPAWN_TIME` is a variable, so make it a `const` or an `@export var enemy_spawn_time`
+- [a] (naming) `PLAYER` (an `@export` variable in `main.gd`) should be `player_scene`; `ENEMY_SPAWN_TIME` is a variable, so make it a `const` or an `@export var enemy_spawn_time`
   - claude: unchanged in `main.gd`
-- [~] (naming) Root nodes are lowercase in scenes (`player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `rocket_default`...) while others are `PascalCase` (`MainWeapon`, `EnemyTimer`). Use `PascalCase` for all node names; files stay `snake_case`
+- [a] (naming) Root nodes are lowercase in scenes (`player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `rocket_default`...) while others are `PascalCase` (`MainWeapon`, `EnemyTimer`). Use `PascalCase` for all node names; files stay `snake_case`
   - claude: `RocketBase` is done; `player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `piercing_shot`, `projectile_base` remain
   - claude: not done for those listed; the `blaster_gun` and `scatter_gun` roots are also `weapon`
-- [?] (naming) `move_distance` in `player.gd` is a direction step of 1, not a distance. Remove it or rename it
+- [a] (naming) `move_distance` in `player.gd` is a direction step of 1, not a distance. Remove it or rename it
   - me: explain
   - claude: it's added to `velocity` only to set a direction; `normalized() * speed` then discards its size, so changing 1 to 5 does nothing. `speed` is what controls distance. Use `1` directly, or look up `Input.get_vector()`
-- [~] (naming) Order in `projectile.gd` is `extends` then `class_name`, with a trailing space; `weapon.gd` has them the other way round. Use `class_name`, then `extends`
+- [a] (naming) Order in `projectile.gd` is `extends` then `class_name`, with a trailing space; `weapon.gd` has them the other way round. Use `class_name`, then `extends`
   - claude: fixed in `projectile_base.gd`, but the new `scatter_gun.gd` and `rocket_launcher.gd` put `extends` first
 - [ ] (naming) Art files mix schemes: `player_thrust_1` (starts at 1), `idle_00` (starts at 0, two digits), `projectile_rocket_dart_64.svg` (type, name, variant, size). Pick one pattern such as `<thing>_<state>_<frame>`
   - claude: unchanged
-- [ ] (style) Missing type hints: `var health`, `var score`, `var player`, `var screen_size`, `speed = 600`, `var velocity = Vector2.ZERO;` (also drop the semicolon)
+- [a] (style) Missing type hints: `var health`, `var score`, `var player`, `var screen_size`, `speed = 600`, `var velocity = Vector2.ZERO;` (also drop the semicolon)
   - claude: unchanged; `number_of_projectiles` and `spread_angle` are new untyped ones
-- [ ] (style) `player.connect("hit", _on_player_hit)` should be `player.hit.connect(_on_player_hit)`: the editor can then catch typos
+- [a] (style) `player.connect("hit", _on_player_hit)` should be `player.hit.connect(_on_player_hit)`: the editor can then catch typos
   - claude: unchanged
-- [ ] (naming) `scatter_gun.gd` declares `class_name SpreadShot`
+- [a] (naming) `scatter_gun.gd` declares `class_name SpreadShot`
   - claude: match them, e.g. `ScatterGun`
 
 ## Project structure review
@@ -133,11 +133,11 @@ Issues in the project:
   - claude: unchanged
 - [ ] (structure) `piercing_shot` isn't fired by any weapon yet; use it in a `Weapon` or remove it for now
   - claude: still not fired by any weapon
-- [ ] (structure) `weapon_slot.gd` is in the project root, while weapons are in `weapons/weapons/`
+- [a] (structure) `weapon_slot.gd` is in the project root, while weapons are in `weapons/weapons/`
   - claude: the layout below would put both directly in `weapons/`
 - [ ] (structure) There is no `rocket_launcher.tscn`; `player.tscn` swaps the script on two `weapon.tscn` instances
   - claude: a scene would let you add, `equip()` or unlock a launcher like the other weapons
-- [ ] (cleanup) Unused: `main_weapon_scene` and `equip_weapon()` in `player.gd`, `weapons/weapons/weapon_slot.tscn`
+- [a] (cleanup) Unused: `main_weapon_scene` and `equip_weapon()` in `player.gd`, `weapons/weapons/weapon_slot.tscn`
 
 Suggested layout (not a rule, a target):
 
@@ -183,7 +183,7 @@ Suggested order: the ammo bug and rocket knockback, then asteroid types, then th
 - Done when: the ship moves the way you decided and the muzzles, hitbox and thrust animation still line up
 
 ### 6. Rocket explosion
-- [~] (bug) Pass knockback from the rocket to the explosion
+- [a] (bug) Pass knockback from the rocket to the explosion
   - claude: radius and damage are passed (verified); knockback isn't: add `@export var blast_knockback` to `rocket_base.gd` and set `explosion.knockback` in `explode()`
   - claude: later, when there are more rocket variants, a settings resource can replace the separate exports
 - Done when: the rocket's radius setting changes both damage area and visuals, asteroids are pushed outward, and the effect is visible for its whole animation
