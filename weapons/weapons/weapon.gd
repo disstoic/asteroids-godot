@@ -6,7 +6,7 @@ extends Node2D
 @export var ammo: int = 99
 
 func shoot() -> void:
-	if is_on_cooldown() and ammo >  0: 
+	if !can_shoot():
 		return
 	
 	ammo -= 1
@@ -17,3 +17,7 @@ func shoot() -> void:
 
 func is_on_cooldown() -> bool:
 	return not $CooldownTimer.is_stopped()
+	
+
+func can_shoot() -> bool:
+	return ammo > 0 and not is_on_cooldown()

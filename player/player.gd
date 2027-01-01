@@ -4,6 +4,9 @@ signal hit
 
 @export var speed = 600 # How fast the player will move (pixels/sec).
 
+@onready var primary_weapon: WeaponSlot = $PrimarySlot
+@onready var secondary_weapon: WeaponSlot = $SecondarySlot
+
 var screen_size # Size of the game window.
 var move_distance = 1
 enum state {
@@ -18,9 +21,18 @@ var player_state: state = state.IDLE
 func _ready() -> void:
 	$AnimatedSprite2D.play("idle")
 	screen_size = get_viewport_rect().size
+	
+	
+func start(pos):
+	position = pos
+	show()
+	$CollisionShape2D.set_deferred("disabled",false)
+	
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	
+	# ============ PLAYER MOVEMENT ============
 	var velocity = Vector2.ZERO;
 	if Input.is_action_pressed("move_down"):
 		velocity.y += move_distance
@@ -30,16 +42,6 @@ func _process(delta: float) -> void:
 		velocity.x += move_distance	
 	if Input.is_action_pressed("move_up"):
 		velocity.y -= move_distance	
-	
-	if Input.is_action_just_pressed("shoot"):	
-		$MainWeapon.shoot()
-		
-	if Input.is_action_just_pressed("skill_shot_1"):
-		# TODO:: maybe not the best implementation of firing alternating rockets.
-		if($LeftRocketLauncher.is_on_cooldown()):
-			$RightRocketLauncher.shoot()
-		else:
-			$LeftRocketLauncher.shoot()
 
 	if velocity.length() > 0:
 		velocity = velocity.normalized() * speed
@@ -52,10 +54,20 @@ func _process(delta: float) -> void:
 	position += velocity * delta
 	position = position.clamp(Vector2.ZERO, screen_size) #stops from leaving the screen
 	
-func start(pos):
-	position = pos
-	show()
-	$CollisionShape2D.set_deferred("disabled",false)
+	
+	# ============ WEAPONS MACHANICS ============
+	if Input.is_action_just_pressed("fire_main_weapon"):	
+		primary_weapon.shoot()
+		
+	if Input.is_action_just_pressed("fire_secondary_weapon"):
+		secondary_weapon.shoot()
+		
+	if Input.is_action_just_pressed("main_weapon_swap_1"):
+		primary_weapon.swap_weapon(0)
+	
+	if Input.is_action_just_pressed("main_weapon_swap_2"):
+		primary_weapon.swap_weapon(1)
+	
 
 func _on_animated_sprite_2d_animation_finished() -> void:
 	match player_state:
@@ -63,6 +75,7 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 			set_state(state.FULL)
 		state.IDLE:
 			$AnimatedSprite2D.play("idle")	
+
 
 func set_state(new_state: state) -> void:
 	#I don't like the way the thrust animation is implemented. 
