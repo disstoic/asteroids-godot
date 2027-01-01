@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cb0nuv2rcpn66" path="res://weapons/weapons/weapon.gd" id="1_qwq0i"]
 
-[node name="weapon" type="Node2D" unique_id=713164373]
+[node name="Weapon" type="Node2D" unique_id=713164373]
 script = ExtResource("1_qwq0i")
 
 [node name="CooldownTimer" type="Timer" parent="." unique_id=1096930728]

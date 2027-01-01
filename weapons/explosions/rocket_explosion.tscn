@@ -45,7 +45,7 @@ _data = {
 &"explode": SubResource("Animation_na6lo")
 }
 
-[node name="explosion_aoe" type="Area2D" unique_id=464703059]
+[node name="RocketExplosion" type="Area2D" unique_id=464703059]
 collision_layer = 0
 collision_mask = 4
 script = ExtResource("1_cdjjx")

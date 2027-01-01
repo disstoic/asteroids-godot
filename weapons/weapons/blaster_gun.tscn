@@ -2,4 +2,4 @@
 
 [ext_resource type="PackedScene" uid="uid://cc67mia4sisrn" path="res://weapons/weapons/weapon.tscn" id="1_aj3d4"]
 
-[node name="weapon" unique_id=713164373 instance=ExtResource("1_aj3d4")]
+[node name="BlasterGun" unique_id=713164373 instance=ExtResource("1_aj3d4")]

@@ -204,7 +204,7 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="asteroid" type="RigidBody2D" unique_id=1150623706]
+[node name="Asteroid" type="RigidBody2D" unique_id=1150623706]
 collision_layer = 4
 collision_mask = 11
 gravity_scale = 0.0

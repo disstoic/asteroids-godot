@@ -13,9 +13,10 @@ point_count = 5
 [node name="Main" type="Node" unique_id=109459905]
 script = ExtResource("1_pjrb6")
 asteroid_scene = ExtResource("2_c651c")
-PLAYER = ExtResource("2_xwkvk")
+player_scene = ExtResource("2_xwkvk")
 
 [node name="EnemyTimer" type="Timer" parent="." unique_id=1357066439]
+wait_time = 2.0
 
 [node name="StartTimer" type="Timer" parent="." unique_id=548651398]
 wait_time = 2.0
