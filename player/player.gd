@@ -4,8 +4,6 @@ signal hit
 
 @export var speed = 600 # How fast the player will move (pixels/sec).
 
-@export var main_weapon_scene: PackedScene
-
 @onready var primary_weapon: WeaponSlot = $PrimarySlot
 @onready var secondary_weapon: WeaponSlot = $SecondarySlot
 

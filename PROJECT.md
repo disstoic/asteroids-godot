@@ -2,7 +2,7 @@
 - Engine: Godot 4.6 (Forward Plus), 2D top-down, GDScript
 - My experience: advanced in web development (TypeScript, PHP, SQL); beginner in game development
 - Repo: https://github.com/disstoic/asteroids-godot
-- Last reviewed: 2027-01-01 at `c9b9245` (`refactor-weapon` branch, chapter 2). Finished items removed; open work only
+- Last reviewed: 2027-01-01 at `d92e84c` (`refactor-weapon` branch, chapter 2). Finished items removed; open work only
 ## Legend
 How we talk to each other in this file. Edit it freely; at each review Claude reads your marks and comments, checks the code, and updates the file.
 
@@ -160,26 +160,15 @@ Do every move in Godot's **FileSystem** dock so scenes and `.import` files follo
 Suggested order: the ammo bug and rocket knockback, then asteroid types, then the spawn topic, then cleanup. Animation polish can wait (see Planned ideas).
 
 ### 2. Different weapon types
-- [x] Switch weapons with a key
-  - me: won't implement
-  - claude: you built this on `refactor-weapon` (keys 1 and 2, tested); change the mark if you want it tracked
-  - claude: verified: keys 1 and 2 select the blaster and the scatter gun in the running main scene
-- [a] Do you still want a spread shot (or burst) as a firing pattern? It would finish the separation above
-  - claude: built as `ScatterGun`: 4 shots at -67.5, -22.5, 22.5, 67.5 degrees
 - Done when: a new weapon can be added without changing movement or projectile code
   - claude: met: `ScatterGun` needed no movement or projectile code. A third key still needs an input action and a line in `player.gd`
-- [x] (bug) `swap_weapon()` accepts an index equal to the child count (`weapon_slot.gd:31`)
-  - claude: `swap_weapon(2)` with 2 weapons, then fire, is a script error. With one weapon, key 2 would do it. Check the comparison
-  - claude: verified: indexes -1, 2 and 5 are ignored, and key 2 with one weapon does nothing
-- [a] (bug) A scatter volley can take ammo below zero (`scatter_gun.gd`)
-  - claude: with `ammo = 1` it fired 4 shots and left -3. Decide the cost per volley and check it before the loop
-  - claude: the new check blocks a volley below 4 ammo, but `ammo -= number_of_projectiles` is still inside the loop: a volley costs 16, and 4 ammo ends at -12. Move it out of the loop
 - [-] (bug) An empty left launcher blocks the right one (`weapon_slot.gd:16`)
   - claude: the index only moves after a shot. Only matters once the launchers' ammo can differ
 - [-] (feature) Export the scatter gun's projectile count and fan width
   - claude: the fan is fixed by `180 / count`, so 4 shots span 135 degrees
-- [ ] (bug) `equip_weapon()` in `player.gd` calls `WeaponSlot.equip()`, which was removed
+- [x] (bug) `equip_weapon()` in `player.gd` calls `WeaponSlot.equip()`, which was removed
   - claude: nothing calls it today, so it only fails once something does. Delete it, or restore `equip()` if you want it
+  - claude: verified at `d92e84c`: removed, and nothing else calls `equip()`
 
 ### 3. Different asteroid types
 - [ ] Base asteroid with exported health, speed range and knockback resistance
