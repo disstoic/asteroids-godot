@@ -3,7 +3,7 @@ extends Node
 @export var asteroid_scene: PackedScene
 @export var player_scene: PackedScene
 
-var player
+var player: Node2D
 
 func _ready():
 	new_game()
@@ -19,7 +19,7 @@ func new_game() -> void:
 	if player == null:
 		player = player_scene.instantiate()
 		player.start($StartPosition.position)
-		player.connect("hit", _on_player_hit)
+		player.hit.connect(_on_player_hit)
 		add_child(player)
 	else:
 		player.start($StartPosition.position)

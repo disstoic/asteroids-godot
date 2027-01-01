@@ -2,13 +2,13 @@ extends Area2D
 
 signal hit
 
-@export var speed = 600 # How fast the player will move (pixels/sec).
+@export var speed:int = 600 # How fast the player will move (pixels/sec).
 
 @onready var primary_weapon: WeaponSlot = $PrimarySlot
 @onready var secondary_weapon: WeaponSlot = $SecondarySlot
 
 var screen_size # Size of the game window.
-var move_distance = 1
+
 enum state {
 	IDLE,
 	RAMPING,
@@ -33,15 +33,15 @@ func start(pos):
 func _process(delta: float) -> void:
 	
 	# ============ PLAYER MOVEMENT ============
-	var velocity = Vector2.ZERO;
+	var velocity = Vector2.ZERO
 	if Input.is_action_pressed("move_down"):
-		velocity.y += move_distance
+		velocity.y += 1
 	if Input.is_action_pressed("move_left"):
-		velocity.x -= move_distance	
+		velocity.x -= 1	
 	if Input.is_action_pressed("move_right"):
-		velocity.x += move_distance	
+		velocity.x += 1	
 	if Input.is_action_pressed("move_up"):
-		velocity.y -= move_distance	
+		velocity.y -= 1	
 
 	if velocity.length() > 0:
 		velocity = velocity.normalized() * speed

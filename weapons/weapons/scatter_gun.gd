@@ -1,13 +1,13 @@
-class_name SpreadShot
+class_name SpreadGun
 extends Weapon
 
-var number_of_projectiles = 4
+var number_of_projectiles: int = 4
 
 func shoot() -> void:
 	if !can_shoot():
 		return
 		
-	var spread_angle = (180.0/number_of_projectiles)
+	var spread_angle: float = 180.0/number_of_projectiles
 	
 	ammo -= number_of_projectiles
 	for i in number_of_projectiles:
