@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://vm36ajvpr4x0"]
-
-[ext_resource type="Script" uid="uid://cg4osfkj7hcbr" path="res://weapon_slot.gd" id="1_5xk6e"]
-
-[node name="WeaponSlot" type="Node2D" unique_id=1974892421]
-script = ExtResource("1_5xk6e")

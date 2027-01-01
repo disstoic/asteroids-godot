@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dfqbdlxsy7agv" path="res://art/toolbox_art/ship_idle_00.svg" id="4_2ieo8"]
 [ext_resource type="Texture2D" uid="uid://cqmei1uo3cxgu" path="res://art/toolbox_art/ship_thrust_00.svg" id="5_ebec5"]
 [ext_resource type="Texture2D" uid="uid://b6f46qiuvo2up" path="res://art/toolbox_art/ship_thrust_01.svg" id="6_yllr7"]
-[ext_resource type="Script" uid="uid://cg4osfkj7hcbr" path="res://weapon_slot.gd" id="7_8t03j"]
+[ext_resource type="Script" uid="uid://cg4osfkj7hcbr" path="res://weapons/weapons/weapon_slot.gd" id="7_8t03j"]
 [ext_resource type="PackedScene" uid="uid://dwl811y5yeg5o" path="res://weapons/weapons/blaster_gun.tscn" id="8_ebec5"]
 [ext_resource type="PackedScene" uid="uid://c07l4g1si1kf6" path="res://weapons/projectiles/rocket_base.tscn" id="9_8t03j"]
 [ext_resource type="PackedScene" uid="uid://cc67mia4sisrn" path="res://weapons/weapons/weapon.tscn" id="9_hg6s5"]
