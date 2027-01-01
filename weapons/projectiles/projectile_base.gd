@@ -1,6 +1,6 @@
+class_name Projectile
 extends Area2D
 
-class_name Projectile 
 
 @export var speed := 600.0
 @export var damage := 1.0
@@ -13,7 +13,7 @@ class_name Projectile
 func _ready() -> void:
 	draw.connect(_on_draw)
 	body_entered.connect(_on_body_entered)
-	$VisibleOnScreenNotifier2D.screen_exited.connect(_on_visible_on_screen_notifier_2d_screen_exited)
+	$VisibleOnScreenNotifier2D.screen_exited.connect(_on_screen_exited)
 
 func _physics_process(delta: float) -> void:
 	global_position += global_transform.x * delta * speed
@@ -21,7 +21,7 @@ func _physics_process(delta: float) -> void:
 func _on_draw() -> void:
 	draw_circle(Vector2.ZERO, radius, color)
 	
-func _on_visible_on_screen_notifier_2d_screen_exited() -> void:
+func _on_screen_exited() -> void:
 	queue_free()
 
 func _on_body_entered(body: Node2D) -> void:
