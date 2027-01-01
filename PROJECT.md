@@ -2,7 +2,7 @@
 - Engine: Godot 4.6 (Forward Plus), 2D top-down, GDScript
 - My experience: advanced in web development (TypeScript, PHP, SQL); beginner in game development
 - Repo: https://github.com/disstoic/asteroids-godot
-- Last reviewed: 2027-01-01 at `d92e84c` (`refactor-weapon` branch, chapter 2). Finished items removed; open work only
+- Last reviewed: 2027-01-01 at `19ccc17` (`cleanup` branch, rocket items under Known problems). Finished items removed; open work only
 ## Legend
 How we talk to each other in this file. Edit it freely; at each review Claude reads your marks and comments, checks the code, and updates the file.
 
@@ -45,7 +45,7 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 | `main/` | Game start/restart, asteroid spawning |
 | `player/` | `Area2D` ship, emits `hit`; owns `PrimarySlot` and `SecondarySlot`, which hold the weapons |
 | `weapons/weapons/weapon_slot.gd` | `WeaponSlot`: fires the selected child, or alternates between children |
-| `weapons/weapons/` | `Weapon` base (cooldown, ammo, spawning), `blaster_gun`, `scatter_gun` (`SpreadShot`), `rocket_launcher.gd` |
+| `weapons/weapons/` | `Weapon` base (cooldown, ammo, spawning), `blaster_gun`, `scatter_gun` (`SpreadGun`), `rocket_launcher.gd` |
 | `weapons/projectiles/` | `Projectile` base class (`projectile_base.gd`), base scene, `blaster`, `piercing_shot` (unused), `rocket_base` |
 | `weapons/explosions/` | `rocket_explosion` (`RocketExplosion`): area damage and push |
 | `enemies/` | `RigidBody2D` asteroid with health and knockback |
@@ -67,8 +67,8 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 - Asteroid health (`max_health = 2`): knocked back if it survives, destroyed otherwise
 - Rocket spawns an animated explosion (8 frames plus a shockwave ring) that damages once and pushes asteroids away from its center; it is freed when the animation ends
 - Hit spark (`Tween` on scale and alpha) on blaster and piercing shots; the rocket skips it
-- Rocket blast damage is 20 now (`blast_damage` default in `rocket_base.gd`)
-- Timed asteroid spawning (asteroids play `move`)
+- Rocket passes knockback (600) and blast damage (20) to the explosion
+- Timed asteroid spawning every 2 s, set on `EnemyTimer` (asteroids play `move`)
 - Ship thrust animation driven by a state enum: `idle`, `ramp_up`, `full`, ramp down on release
 - Asteroid hit flash (`Tween`) and a one-shot destroy animation; a dying asteroid can't be hit again or hurt the player
 - Getting hit restarts the round
@@ -86,13 +86,6 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 - [ ] (bug) Spawn direction is overwritten by a random angle, so all asteroids head rightward
   - claude: still true; 200 test spawns all had headings between -45 and 45 degrees, whichever edge they spawned on
   - claude: checked again: 200 spawns, headings -45 to 45 degrees
-- [ ] (bug) Rocket's `knockback` isn't passed to the explosion
-  - claude: the explosion uses its own 400; the rocket's value (100) has no effect
-
-## Cleanup
-- [a] `EnemyTimer` wait time (0.5 in the scene) is overridden by `ENEMY_SPAWN_TIME` (2.0)
-  - me: not sure how to fix that. reset the wait time to default 1.0.
-  - claude: still two sources: the code starts it with 2.0. Either call `$EnemyTimer.start()` with no argument and set Wait Time to 2.0 in the Inspector (delete the variable), or keep an `@export var` and treat the scene value as unused
 
 ## Naming conventions
 Godot's [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html) is the reference. I couldn't load the page body when writing this, so the table below is from my knowledge of it; check it against the guide.
@@ -109,35 +102,22 @@ Godot's [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/
 | Code order | `class_name`, `extends`, signals, enums, constants, `@export`, variables, `@onready`, built-in functions (`_ready`...), public functions, private functions | |
 
 Issues in the project:
-- [a] (naming) `PLAYER` (an `@export` variable in `main.gd`) should be `player_scene`; `ENEMY_SPAWN_TIME` is a variable, so make it a `const` or an `@export var enemy_spawn_time`
-  - claude: unchanged in `main.gd`
-- [a] (naming) Root nodes are lowercase in scenes (`player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `rocket_default`...) while others are `PascalCase` (`MainWeapon`, `EnemyTimer`). Use `PascalCase` for all node names; files stay `snake_case`
-  - claude: `RocketBase` is done; `player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `piercing_shot`, `projectile_base` remain
-  - claude: not done for those listed; the `blaster_gun` and `scatter_gun` roots are also `weapon`
-- [a] (naming) `move_distance` in `player.gd` is a direction step of 1, not a distance. Remove it or rename it
-  - me: explain
-  - claude: it's added to `velocity` only to set a direction; `normalized() * speed` then discards its size, so changing 1 to 5 does nothing. `speed` is what controls distance. Use `1` directly, or look up `Input.get_vector()`
-- [a] (naming) Order in `projectile.gd` is `extends` then `class_name`, with a trailing space; `weapon.gd` has them the other way round. Use `class_name`, then `extends`
-  - claude: fixed in `projectile_base.gd`, but the new `scatter_gun.gd` and `rocket_launcher.gd` put `extends` first
 - [ ] (naming) Art files mix schemes: `player_thrust_1` (starts at 1), `idle_00` (starts at 0, two digits), `projectile_rocket_dart_64.svg` (type, name, variant, size). Pick one pattern such as `<thing>_<state>_<frame>`
   - claude: unchanged
-- [a] (style) Missing type hints: `var health`, `var score`, `var player`, `var screen_size`, `speed = 600`, `var velocity = Vector2.ZERO;` (also drop the semicolon)
+- [~] (style) Missing type hints: `var health`, `var score`, `var player`, `var screen_size`, `speed = 600`, `var velocity = Vector2.ZERO;` (also drop the semicolon)
   - claude: unchanged; `number_of_projectiles` and `spread_angle` are new untyped ones
-- [a] (style) `player.connect("hit", _on_player_hit)` should be `player.hit.connect(_on_player_hit)`: the editor can then catch typos
-  - claude: unchanged
-- [a] (naming) `scatter_gun.gd` declares `class_name SpreadShot`
+  - claude: `health`, `player` and `speed` are typed and the semicolon is gone; `screen_size` and `velocity` in `player.gd` are not (`score` doesn't exist)
+- [~] (naming) `scatter_gun.gd` declares `class_name SpreadShot`
   - claude: match them, e.g. `ScatterGun`
+  - claude: renamed to `SpreadGun`, which still doesn't match `scatter_gun`
 
 ## Project structure review
 - [ ] (structure) `art/` is organized differently from the code folders (`art/player/weapons/projectiles/` today). Make it mirror the code folders after the move
   - claude: unchanged
 - [ ] (structure) `piercing_shot` isn't fired by any weapon yet; use it in a `Weapon` or remove it for now
   - claude: still not fired by any weapon
-- [a] (structure) `weapon_slot.gd` is in the project root, while weapons are in `weapons/weapons/`
-  - claude: the layout below would put both directly in `weapons/`
 - [ ] (structure) There is no `rocket_launcher.tscn`; `player.tscn` swaps the script on two `weapon.tscn` instances
   - claude: a scene would let you add, `equip()` or unlock a launcher like the other weapons
-- [a] (cleanup) Unused: `main_weapon_scene` and `equip_weapon()` in `player.gd`, `weapons/weapons/weapon_slot.tscn`
 
 Suggested layout (not a rule, a target):
 
@@ -157,18 +137,7 @@ res://
 Do every move in Godot's **FileSystem** dock so scenes and `.import` files follow. Commit the moves on their own, without other changes, so Git can show them as renames.
 
 ## Next milestones
-Suggested order: the ammo bug and rocket knockback, then asteroid types, then the spawn topic, then cleanup. Animation polish can wait (see Planned ideas).
-
-### 2. Different weapon types
-- Done when: a new weapon can be added without changing movement or projectile code
-  - claude: met: `ScatterGun` needed no movement or projectile code. A third key still needs an input action and a line in `player.gd`
-- [-] (bug) An empty left launcher blocks the right one (`weapon_slot.gd:16`)
-  - claude: the index only moves after a shot. Only matters once the launchers' ammo can differ
-- [-] (feature) Export the scatter gun's projectile count and fan width
-  - claude: the fan is fixed by `180 / count`, so 4 shots span 135 degrees
-- [x] (bug) `equip_weapon()` in `player.gd` calls `WeaponSlot.equip()`, which was removed
-  - claude: nothing calls it today, so it only fails once something does. Delete it, or restore `equip()` if you want it
-  - claude: verified at `d92e84c`: removed, and nothing else calls `equip()`
+Suggested order: asteroid types, then the spawn topic, then cleanup. Animation polish can wait (see Planned ideas).
 
 ### 3. Different asteroid types
 - [ ] Base asteroid with exported health, speed range and knockback resistance
@@ -182,13 +151,6 @@ Suggested order: the ammo bug and rocket knockback, then asteroid types, then th
   - claude: the scene has the ship facing right in local space with the root rotated -90 degrees, so turning is a rotation of the root (or of the sprite only, if the weapons should keep firing up). Answer here and I'll turn it into steps
 - Done when: the ship moves the way you decided and the muzzles, hitbox and thrust animation still line up
 
-### 6. Rocket explosion
-- [a] (bug) Pass knockback from the rocket to the explosion
-  - claude: radius and damage are passed (verified); knockback isn't: add `@export var blast_knockback` to `rocket_base.gd` and set `explosion.knockback` in `explode()`
-  - claude: later, when there are more rocket variants, a settings resource can replace the separate exports
-- Done when: the rocket's radius setting changes both damage area and visuals, asteroids are pushed outward, and the effect is visible for its whole animation
-  - claude: all met; only the knockback item above is left, then remove this chapter
-
 ### 8. Spawn along the screen edges (learning topic)
 - [ ] (learn) Read the viewport size in code (`get_viewport_rect().size`) instead of a hand-drawn path
 - [ ] (learn) Pick a random edge and position; aim the asteroid inward with an angle range
@@ -197,9 +159,9 @@ Suggested order: the ammo bug and rocket knockback, then asteroid types, then th
 
 ### 9. Naming and structure cleanup
 - [~] Work through "Naming conventions" and "Project structure review" above, a few items per commit
-  - claude: started: 3 items done, the rest listed above
+  - claude: most naming items are done; what's left is art naming and folders, type hints, the `SpreadGun` name, `piercing_shot` and `rocket_launcher.tscn`
 - Done when: no item left there, and the project opens with no warnings in the editor
-  - claude: not met: items remain. No errors on headless load; I couldn't check the editor's warnings panel
+  - claude: not met: items remain. No errors in a headless run; I couldn't check the editor's warnings panel
 
 ## Planned ideas (later)
 Animation polish (from the toolbox topic; each is small and independent, and each practices one tool):
