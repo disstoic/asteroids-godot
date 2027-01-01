@@ -70,7 +70,6 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("main_weapon_swap_2"):
 		primary_weapon.swap_weapon(1)
 	
-	
 
 func _on_animated_sprite_2d_animation_finished() -> void:
 	match player_state:
@@ -78,15 +77,6 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 			set_state(state.FULL)
 		state.IDLE:
 			$AnimatedSprite2D.play("idle")	
-			
-
-func equip_weapon(weapon_slot: int, weapon_scene:PackedScene) ->  void:
-	if weapon_slot == 1:
-		primary_weapon.equip(weapon_scene)
-	else:
-		if weapon_slot == 2:
-			secondary_weapon.equip(weapon_scene)
-	
 
 
 func set_state(new_state: state) -> void:
