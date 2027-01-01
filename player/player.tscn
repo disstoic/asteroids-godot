@@ -85,7 +85,7 @@ projectile = ExtResource("3_rgyib")
 script = ExtResource("7_8t03j")
 
 [node name="LeftRocketLauncher" parent="SecondarySlot" unique_id=1109297300 instance=ExtResource("9_hg6s5")]
-position = Vector2(8, 0)
+position = Vector2(8, -60)
 script = ExtResource("10_8t03j")
 projectile = ExtResource("9_8t03j")
 
