@@ -1,5 +1,5 @@
-extends Weapon
 class_name SpreadShot
+extends Weapon
 
 var number_of_projectiles = 4
 
