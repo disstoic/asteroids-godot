@@ -8,9 +8,10 @@
 [ext_resource type="Texture2D" uid="uid://cqmei1uo3cxgu" path="res://art/toolbox_art/ship_thrust_00.svg" id="5_ebec5"]
 [ext_resource type="Texture2D" uid="uid://b6f46qiuvo2up" path="res://art/toolbox_art/ship_thrust_01.svg" id="6_yllr7"]
 [ext_resource type="Script" uid="uid://cg4osfkj7hcbr" path="res://weapon_slot.gd" id="7_8t03j"]
+[ext_resource type="PackedScene" uid="uid://dwl811y5yeg5o" path="res://weapons/weapons/blaster_gun.tscn" id="8_ebec5"]
 [ext_resource type="PackedScene" uid="uid://c07l4g1si1kf6" path="res://weapons/projectiles/rocket_base.tscn" id="9_8t03j"]
-[ext_resource type="Script" uid="uid://c0ii35ogg88t1" path="res://weapons/weapons/spread_shot.gd" id="9_ebec5"]
 [ext_resource type="PackedScene" uid="uid://cc67mia4sisrn" path="res://weapons/weapons/weapon.tscn" id="9_hg6s5"]
+[ext_resource type="PackedScene" uid="uid://ctyfh75asstec" path="res://weapons/weapons/scatter_gun.tscn" id="9_yllr7"]
 [ext_resource type="Script" uid="uid://bipiwafww78f" path="res://weapons/weapons/rocket_launcher.gd" id="10_8t03j"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g6k8r"]
@@ -70,16 +71,20 @@ animation = &"idle"
 
 [node name="PrimarySlot" type="Node2D" parent="." unique_id=1813517114]
 script = ExtResource("7_8t03j")
+swappable = true
 
-[node name="MainWeapon" parent="PrimarySlot" unique_id=2051786691 instance=ExtResource("9_hg6s5")]
+[node name="BlasterGun" parent="PrimarySlot" unique_id=713164373 instance=ExtResource("8_ebec5")]
 position = Vector2(125, 0)
-script = ExtResource("9_ebec5")
+projectile = ExtResource("3_rgyib")
+
+[node name="ScatterGun" parent="PrimarySlot" unique_id=1819092552 instance=ExtResource("9_yllr7")]
+position = Vector2(125, 0)
 projectile = ExtResource("3_rgyib")
 
 [node name="SecondarySlot" type="Node2D" parent="." unique_id=694303481]
 script = ExtResource("7_8t03j")
 
-[node name="LeftRocketLauncher" parent="SecondarySlot" unique_id=713164373 instance=ExtResource("9_hg6s5")]
+[node name="LeftRocketLauncher" parent="SecondarySlot" unique_id=1109297300 instance=ExtResource("9_hg6s5")]
 position = Vector2(8, 0)
 script = ExtResource("10_8t03j")
 projectile = ExtResource("9_8t03j")

@@ -33,6 +33,8 @@ func start(pos):
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	
+	# ============ PLAYER MOVEMENT ============
 	var velocity = Vector2.ZERO;
 	if Input.is_action_pressed("move_down"):
 		velocity.y += move_distance
@@ -42,13 +44,6 @@ func _process(delta: float) -> void:
 		velocity.x += move_distance	
 	if Input.is_action_pressed("move_up"):
 		velocity.y -= move_distance	
-	
-	if Input.is_action_just_pressed("shoot"):	
-		primary_weapon.shoot()
-		
-	if Input.is_action_just_pressed("skill_shot_1"):
-		# TODO:: maybe not the best implementation of firing alternating rockets.
-		secondary_weapon.shoot()
 
 	if velocity.length() > 0:
 		velocity = velocity.normalized() * speed
@@ -60,6 +55,21 @@ func _process(delta: float) -> void:
 		
 	position += velocity * delta
 	position = position.clamp(Vector2.ZERO, screen_size) #stops from leaving the screen
+	
+	
+	# ============ WEAPONS MACHANICS ============
+	if Input.is_action_just_pressed("fire_main_weapon"):	
+		primary_weapon.shoot()
+		
+	if Input.is_action_just_pressed("fire_secondary_weapon"):
+		secondary_weapon.shoot()
+		
+	if Input.is_action_just_pressed("main_weapon_swap_1"):
+		primary_weapon.swap_weapon(0)
+	
+	if Input.is_action_just_pressed("main_weapon_swap_2"):
+		primary_weapon.swap_weapon(1)
+	
 	
 
 func _on_animated_sprite_2d_animation_finished() -> void:
