@@ -1,10 +1,13 @@
 class_name WeaponSlot
 extends Node2D
 
+var next_shot_index := 0
+
 func shoot() ->  void:
-	for weapon:Weapon in get_children():
-		if weapon.can_shoot():
-			weapon.shoot()
+	var weapon = get_child(next_shot_index)
+	if weapon.can_shoot():
+		weapon.shoot()
+		next_shot_index = (next_shot_index + 1) % get_child_count()
 
 
 func equip(weapon_scene: PackedScene) -> void:
