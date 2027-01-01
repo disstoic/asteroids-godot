@@ -2,7 +2,7 @@
 - Engine: Godot 4.6 (Forward Plus), 2D top-down, GDScript
 - My experience: advanced in web development (TypeScript, PHP, SQL); beginner in game development
 - Repo: https://github.com/disstoic/asteroids-godot
-- Last reviewed: 2026-12-29 at `69e33ab` (`animations` branch). Finished items removed; open work only
+- Last reviewed: 2027-01-01 at `a275bca` (`refactor-weapon` branch, chapters 2 and 9). Finished items removed; open work only
 ## Legend
 How we talk to each other in this file. Edit it freely; at each review Claude reads your marks and comments, checks the code, and updates the file.
 
@@ -35,16 +35,18 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 
 ## Controls
 - Move: W A S D
-- Shoot (blaster): K
+- Main weapon: K
+- Main weapon select: 1 blaster, 2 scatter gun
 - Rockets: U (alternates between the left and right launcher)
 
 ## Structure (current)
 | Path | Role |
 |---|---|
 | `main/` | Game start/restart, asteroid spawning |
-| `player/` | `Area2D` ship, emits `hit`; owns three `Weapon` nodes |
-| `weapons/weapon.*` | `Weapon` (`Node2D`): cooldown timer, spawns its projectile at its own position |
-| `weapons/projectiles/` | `Projectile` base class (`projectile.gd`), base scene, `blaster`, `piercing_shot` (unused), `rocket_base` |
+| `player/` | `Area2D` ship, emits `hit`; owns `PrimarySlot` and `SecondarySlot`, which hold the weapons |
+| `weapon_slot.gd` (project root) | `WeaponSlot`: fires the selected child, or alternates between children |
+| `weapons/weapons/` | `Weapon` base (cooldown, ammo, spawning), `blaster_gun`, `scatter_gun` (`SpreadShot`), `rocket_launcher.gd` |
+| `weapons/projectiles/` | `Projectile` base class (`projectile_base.gd`), base scene, `blaster`, `piercing_shot` (unused), `rocket_base` |
 | `weapons/explosions/` | `rocket_explosion` (`RocketExplosion`): area damage and push |
 | `enemies/` | `RigidBody2D` asteroid with health and knockback |
 | `art/` | Player, asteroid and rocket art |
@@ -59,8 +61,8 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 
 ## Working
 - 8-direction movement (600 px/s), kept inside the screen
-- Blaster on K; two rocket launchers on U, alternating
-- `Weapon`: per-weapon cooldown (all three use the default 1.0 s; `player.tscn` doesn't override it)
+- Blaster or scatter gun (4 shots) on K, selected with 1 and 2; two rocket launchers on U, alternating
+- `Weapon`: per-weapon cooldown (all four use the default 0.2 s) and ammo (99)
 - `Projectile` base class with `hit_body()` and `after_hit()` hooks; blaster uses it as is, piercing shot overrides `after_hit()`, rocket overrides `hit_body()`
 - Asteroid health (`max_health = 2`): knocked back if it survives, destroyed otherwise
 - Rocket spawns an animated explosion (8 frames plus a shockwave ring) that damages once and pushes asteroids away from its center; it is freed when the animation ends
@@ -84,8 +86,9 @@ How we talk to each other in this file. Edit it freely; at each review Claude re
 - [ ] (bug) Spawn direction is overwritten by a random angle, so all asteroids head rightward
   - claude: still true; 200 test spawns all had headings between -45 and 45 degrees, whichever edge they spawned on
   - claude: checked again: 200 spawns, headings -45 to 45 degrees
-- [ ] (bug) Weapon fires without limit once ammo runs out
+- [x] (bug) Weapon fires without limit once ammo runs out
   - claude: `if is_on_cooldown() and ammo > 0: return` lets every call through when `ammo <= 0`. With `ammo = 1`, 10 instant calls spawned 10 shots and left -9. Return if on cooldown **or** out of ammo
+  - claude: verified at `a275bca`: with `ammo = 1`, 3 tries fired 1 shot. Scatter volleys have their own item in chapter 2
 - [ ] (bug) Rocket's `knockback` isn't passed to the explosion
   - claude: the explosion uses its own 400; the rocket's value (100) has no effect
 
@@ -110,21 +113,40 @@ Godot's [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/
 
 Issues in the project:
 - [ ] (naming) `PLAYER` (an `@export` variable in `main.gd`) should be `player_scene`; `ENEMY_SPAWN_TIME` is a variable, so make it a `const` or an `@export var enemy_spawn_time`
+  - claude: unchanged in `main.gd`
 - [~] (naming) Root nodes are lowercase in scenes (`player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `rocket_default`...) while others are `PascalCase` (`MainWeapon`, `EnemyTimer`). Use `PascalCase` for all node names; files stay `snake_case`
   - claude: `RocketBase` is done; `player`, `weapon`, `blaster`, `asteroid`, `explosion_aoe`, `piercing_shot`, `projectile_base` remain
-- [a] (naming) `projectile.gd` and `projectile_base.tscn` don't match. Rename the scene to `projectile.tscn` (in the editor)
+  - claude: not done for those listed; the `blaster_gun` and `scatter_gun` roots are also `weapon`
+- [x] (naming) `projectile.gd` and `projectile_base.tscn` don't match. Rename the scene to `projectile.tscn` (in the editor)
+  - claude: names match as `projectile_base.*`; the project loads headless without errors
 - [?] (naming) `move_distance` in `player.gd` is a direction step of 1, not a distance. Remove it or rename it
   - me: explain
-- [a] (naming) Order in `projectile.gd` is `extends` then `class_name`, with a trailing space; `weapon.gd` has them the other way round. Use `class_name`, then `extends`
+  - claude: it's added to `velocity` only to set a direction; `normalized() * speed` then discards its size, so changing 1 to 5 does nothing. `speed` is what controls distance. Use `1` directly, or look up `Input.get_vector()`
+- [~] (naming) Order in `projectile.gd` is `extends` then `class_name`, with a trailing space; `weapon.gd` has them the other way round. Use `class_name`, then `extends`
+  - claude: fixed in `projectile_base.gd`, but the new `scatter_gun.gd` and `rocket_launcher.gd` put `extends` first
 - [ ] (naming) Art files mix schemes: `player_thrust_1` (starts at 1), `idle_00` (starts at 0, two digits), `projectile_rocket_dart_64.svg` (type, name, variant, size). Pick one pattern such as `<thing>_<state>_<frame>`
-- [a] (naming) Long callback names such as `_on_visible_on_screen_notifier_2d_screen_exited`. Fine when the editor makes them; for ones you connect in code, shorter names like `_on_screen_exited` read better
+  - claude: unchanged
+- [x] (naming) Long callback names such as `_on_visible_on_screen_notifier_2d_screen_exited`. Fine when the editor makes them; for ones you connect in code, shorter names like `_on_screen_exited` read better
+  - claude: `projectile_base.gd` now uses `_on_screen_exited`; the other long names are editor connections
 - [ ] (style) Missing type hints: `var health`, `var score`, `var player`, `var screen_size`, `speed = 600`, `var velocity = Vector2.ZERO;` (also drop the semicolon)
+  - claude: unchanged; `number_of_projectiles` and `spread_angle` are new untyped ones
 - [ ] (style) `player.connect("hit", _on_player_hit)` should be `player.hit.connect(_on_player_hit)`: the editor can then catch typos
+  - claude: unchanged
+- [ ] (naming) `scatter_gun.gd` declares `class_name SpreadShot`
+  - claude: match them, e.g. `ScatterGun`
 
 ## Project structure review
-- [a] (structure) `player.gd` calls weapons by node name (`$MainWeapon`, `$LeftRocketLauncher`), so adding a weapon means editing `player.gd`. This is what keeps the "new weapon without changing other code" goal open
+- [x] (structure) `player.gd` calls weapons by node name (`$MainWeapon`, `$LeftRocketLauncher`), so adding a weapon means editing `player.gd`. This is what keeps the "new weapon without changing other code" goal open
+  - claude: fixed with `WeaponSlot`; no weapon names left in `player.gd`
 - [ ] (structure) `art/` is organized differently from the code folders (`art/player/weapons/projectiles/` today). Make it mirror the code folders after the move
+  - claude: unchanged
 - [ ] (structure) `piercing_shot` isn't fired by any weapon yet; use it in a `Weapon` or remove it for now
+  - claude: still not fired by any weapon
+- [ ] (structure) `weapon_slot.gd` is in the project root, while weapons are in `weapons/weapons/`
+  - claude: the layout below would put both directly in `weapons/`
+- [ ] (structure) There is no `rocket_launcher.tscn`; `player.tscn` swaps the script on two `weapon.tscn` instances
+  - claude: a scene would let you add, `equip()` or unlock a launcher like the other weapons
+- [ ] (cleanup) Unused: `main_weapon_scene` and `equip_weapon()` in `player.gd`, `weapons/weapons/weapon_slot.tscn`
 
 Suggested layout (not a rule, a target):
 
@@ -147,14 +169,25 @@ Do every move in Godot's **FileSystem** dock so scenes and `.import` files follo
 Suggested order: the ammo bug and rocket knockback, then asteroid types, then the spawn topic, then cleanup. Animation polish can wait (see Planned ideas).
 
 ### 2. Different weapon types
-- [~] Separate weapon (fire rate, pattern) from projectile (movement, hit)
-  - claude: `Weapon` handles cooldown and spawning; no firing patterns yet
-- [-] Switch weapons with a key
+- [x] Separate weapon (fire rate, pattern) from projectile (movement, hit)
+  - claude: `ScatterGun` adds a firing pattern and uses the same blaster projectile
+- [a] Switch weapons with a key
   - me: won't implement
+  - claude: you built this on `refactor-weapon` (keys 1 and 2, tested); change the mark if you want it tracked
 - [?] Do you still want a spread shot (or burst) as a firing pattern? It would finish the separation above
-  - claude: still open
-- [ ] (structure) Player doesn't need to know weapon names (see Project structure review)
+  - claude: built as `ScatterGun`: 4 shots at -67.5, -22.5, 22.5, 67.5 degrees
+- [x] (structure) Player doesn't need to know weapon names (see Project structure review)
+  - claude: `player.gd` only uses the two slots
 - Done when: a new weapon can be added without changing movement or projectile code
+  - claude: met: `ScatterGun` needed no movement or projectile code. A third key still needs an input action and a line in `player.gd`
+- [a] (bug) `swap_weapon()` accepts an index equal to the child count (`weapon_slot.gd:31`)
+  - claude: `swap_weapon(2)` with 2 weapons, then fire, is a script error. With one weapon, key 2 would do it. Check the comparison
+- [a] (bug) A scatter volley can take ammo below zero (`scatter_gun.gd`)
+  - claude: with `ammo = 1` it fired 4 shots and left -3. Decide the cost per volley and check it before the loop
+- [-] (bug) An empty left launcher blocks the right one (`weapon_slot.gd:16`)
+  - claude: the index only moves after a shot. Only matters once the launchers' ammo can differ
+- [-] (feature) Export the scatter gun's projectile count and fan width
+  - claude: the fan is fixed by `180 / count`, so 4 shots span 135 degrees
 
 ### 3. Different asteroid types
 - [ ] Base asteroid with exported health, speed range and knockback resistance
@@ -182,8 +215,10 @@ Suggested order: the ammo bug and rocket knockback, then asteroid types, then th
 - Done when: asteroids appear only at the window's edges and head into the screen
 
 ### 9. Naming and structure cleanup
-- [ ] Work through "Naming conventions" and "Project structure review" above, a few items per commit
+- [~] Work through "Naming conventions" and "Project structure review" above, a few items per commit
+  - claude: started: 3 items done, the rest listed above
 - Done when: no item left there, and the project opens with no warnings in the editor
+  - claude: not met: items remain. No errors on headless load; I couldn't check the editor's warnings panel
 
 ## Planned ideas (later)
 Animation polish (from the toolbox topic; each is small and independent, and each practices one tool):
